@@ -1,0 +1,35 @@
+# ── Dependencies ──
+node_modules/
+
+# ── Secrets: never commit ──
+.env
+.env.*
+!.env.example
+
+# ── Uploaded student documents: private ──
+uploads/
+
+# ── Build output ──
+dist/
+build/
+
+# ── Logs ──
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ── Caches ──
+.vite/
+.cache/
+coverage/
+*.local
+
+# ── Editor and OS files ──
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

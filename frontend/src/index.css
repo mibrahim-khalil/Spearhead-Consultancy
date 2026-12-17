@@ -1,0 +1,121 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --navy: #14305a;
+  --navy-deep: #0c1f3d;
+  --blue: #1170a8;
+  --sky: #4a8fbf;
+  --gold: #f5b73b;
+  --bg: #f6f9fd;
+  --text: #334763;
+  --muted: #6b7d96;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------------- Grid texture ---------------- */
+.spearhead-grid {
+  background-image:
+    linear-gradient(rgba(20, 48, 90, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(20, 48, 90, 0.045) 1px, transparent 1px);
+  background-size: 48px 48px;
+  -webkit-mask-image: radial-gradient(ellipse at center, #000 40%, transparent 82%);
+  mask-image: radial-gradient(ellipse at center, #000 40%, transparent 82%);
+}
+
+/* ---------------- Shimmering gradient text ---------------- */
+.text-gradient-shimmer {
+  background: linear-gradient(90deg, var(--blue), var(--sky), var(--gold), var(--blue));
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 8s linear infinite;
+}
+
+@keyframes shimmer {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 300% 50%; }
+}
+
+/* ---------------- Smoke clouds ---------------- */
+.smoke-blob {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(110px);
+  opacity: 0.55;
+  will-change: transform;
+}
+
+.smoke-blob-blue {
+  width: 560px;
+  height: 560px;
+  top: -180px;
+  left: -180px;
+  background: radial-gradient(circle at 50% 50%, rgba(74, 143, 191, 0.55), rgba(74, 143, 191, 0) 70%);
+  animation: drift-a 18s ease-in-out infinite alternate;
+}
+
+.smoke-blob-gold {
+  width: 500px;
+  height: 500px;
+  bottom: -160px;
+  right: -160px;
+  background: radial-gradient(circle at 50% 50%, rgba(245, 183, 59, 0.55), rgba(245, 183, 59, 0) 70%);
+  animation: drift-b 22s ease-in-out infinite alternate;
+  animation-delay: -6s;
+}
+
+.smoke-blob-teal {
+  width: 420px;
+  height: 420px;
+  top: 42%;
+  left: 58%;
+  background: radial-gradient(circle at 50% 50%, rgba(17, 112, 168, 0.35), rgba(17, 112, 168, 0) 70%);
+  animation: drift-c 26s ease-in-out infinite alternate;
+  animation-delay: -11s;
+}
+
+@keyframes drift-a {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  50%  { transform: translate3d(60px, 40px, 0) scale(1.08); }
+  100% { transform: translate3d(-40px, 80px, 0) scale(0.96); }
+}
+
+@keyframes drift-b {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  50%  { transform: translate3d(-70px, -50px, 0) scale(1.1); }
+  100% { transform: translate3d(40px, -90px, 0) scale(0.94); }
+}
+
+@keyframes drift-c {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  50%  { transform: translate3d(-90px, 60px, 0) scale(1.12); }
+  100% { transform: translate3d(70px, -40px, 0) scale(0.98); }
+}
+
+/* ---------------- Utility ---------------- */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .smoke-blob,
+  .text-gradient-shimmer {
+    animation: none !important;
+  }
+}
