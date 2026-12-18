@@ -1,23 +1,26 @@
 // Exact file location: frontend/src/hooks/usePartnerCatalog.js
 
+
 import { useEffect, useState } from 'react';
 import axios from 'axios';
 
+
 /* ──────────────────────────────────────────────────────────────
    CONFIG: these must match the endpoints your PUBLIC website uses.
-   Open frontend/src/pages/public/ProgramCatalog.jsx (or TopUniversities)
-   and copy the URL from its axios.get(...) call.
    ────────────────────────────────────────────────────────────── */
 export const PROGRAMS_ENDPOINT = '/api/v1/programs';
 export const UNIVERSITIES_ENDPOINT = '/api/v1/universities';
 
+
 export const DEFAULT_PROGRAM_IMAGE =
   'https://images.unsplash.com/photo-1541339907198-e08756dedf3f?q=80&w=800&auto=format&fit=crop';
+
 
 const getAuthConfig = () => {
   const token = localStorage.getItem('spearhead_token') || localStorage.getItem('token');
   return token ? { headers: { Authorization: `Bearer ${token}` } } : {};
 };
+
 
 // Accepts { data: [...] }, [...], { data: { key: [...] } } or { key: [...] }
 const extractList = (res, key) => {
@@ -29,6 +32,19 @@ const extractList = (res, key) => {
   return [];
 };
 
+
+// Converts a date string to a number (0 when missing or invalid)
+const toTime = (value) => {
+  if (!value) return 0;
+  const t = Date.parse(value);
+  return Number.isNaN(t) ? 0 : t;
+};
+
+
+// Most recent of "last updated" and "date added"
+const getRecency = (uni) => Math.max(toTime(uni.updatedAt), toTime(uni.createdAt));
+
+
 const formatDuration = (raw) => {
   if (raw.duration) {
     return typeof raw.duration === 'number' ? `${raw.duration} year` : String(raw.duration);
@@ -37,16 +53,20 @@ const formatDuration = (raw) => {
   return '4 year';
 };
 
+
 // Converts any university record (API or derived) into one shape the UI uses
 function normalizeUniversity(u) {
   if (!u || typeof u !== 'object') return null;
-  // Hide unpublished universities from the public-facing finder
+  // Hide unpublished universities from the public-facing pages
   if (u.isPublished === false || u.isActive === false || u.status === 'draft') return null;
+
 
   const name = String(u.name || u.universityName || u.title || '').trim();
   if (!name) return null;
 
+
   const rawType = String(u.type || u.universityType || 'Private').toLowerCase();
+
 
   return {
     id: String(u._id || u.id || name),
@@ -59,9 +79,12 @@ function normalizeUniversity(u) {
     website: u.website || '',
     ranking: u.ranking || null,
     founded: u.establishedYear || u.founded || null,
+    createdAt: u.createdAt || null,
+    updatedAt: u.updatedAt || null,
     programCount: 0,
   };
 }
+
 
 // Converts any program record into one shape the UI uses
 function normalizeProgram(raw, uni) {
@@ -72,6 +95,7 @@ function normalizeProgram(raw, uni) {
     (tuitionFee > 0 && originalPrice > tuitionFee
       ? Math.round(((originalPrice - tuitionFee) / originalPrice) * 100)
       : 0);
+
 
   return {
     ...raw,
@@ -95,16 +119,19 @@ function normalizeProgram(raw, uni) {
   };
 }
 
+
 /**
  * Joins programs to universities.
  * - Uses the universities API when available.
  * - Any university that only exists in program data is added automatically.
  * - Each university gets a programCount.
+ * - Universities are sorted newest first (last updated, then date added).
  */
 function buildCatalog(rawPrograms, rawUniversities) {
   const byId = new Map();
   const byName = new Map();
   const universities = [];
+
 
   const register = (uni) => {
     if (!uni) return null;
@@ -116,7 +143,9 @@ function buildCatalog(rawPrograms, rawUniversities) {
     return uni;
   };
 
+
   rawUniversities.forEach((u) => register(normalizeUniversity(u)));
+
 
   const programs = rawPrograms.map((raw) => {
     const populated =
@@ -126,11 +155,13 @@ function buildCatalog(rawPrograms, rawUniversities) {
         ? raw.university
         : null;
 
+
     const refId = typeof raw.universityId === 'string' ? raw.universityId : populated?._id;
     const nameHint =
       raw.universityName ||
       populated?.name ||
       (typeof raw.university === 'string' ? raw.university : '');
+
 
     let uni = null;
     if (refId && byId.has(String(refId))) uni = byId.get(String(refId));
@@ -144,20 +175,25 @@ function buildCatalog(rawPrograms, rawUniversities) {
       );
     }
 
+
     return normalizeProgram(raw, uni);
   });
+
 
   const counts = {};
   programs.forEach((p) => {
     if (p.universityId) counts[p.universityId] = (counts[p.universityId] || 0) + 1;
   });
 
+
   const withCounts = universities
     .map((u) => ({ ...u, programCount: counts[u.id] || 0 }))
-    .sort((a, b) => a.name.localeCompare(b.name));
+    .sort((a, b) => getRecency(b) - getRecency(a) || a.name.localeCompare(b.name));
+
 
   return { programs, universities: withCounts };
 }
+
 
 export default function usePartnerCatalog() {
   const [state, setState] = useState({
@@ -168,21 +204,27 @@ export default function usePartnerCatalog() {
   });
   const [reloadKey, setReloadKey] = useState(0);
 
+
   useEffect(() => {
     let cancelled = false;
+
 
     const load = async () => {
       setState((s) => ({ ...s, loading: true }));
       const config = getAuthConfig();
+
 
       const [progRes, uniRes] = await Promise.allSettled([
         axios.get(PROGRAMS_ENDPOINT, config),
         axios.get(UNIVERSITIES_ENDPOINT, config),
       ]);
 
+
       if (cancelled) return;
 
+
       let error = '';
+
 
       let rawPrograms = [];
       if (progRes.status === 'fulfilled') {
@@ -196,6 +238,7 @@ export default function usePartnerCatalog() {
         if (!error) error = 'No live programs published yet. Showing sample data.';
       }
 
+
       let rawUniversities = [];
       if (uniRes.status === 'fulfilled') {
         rawUniversities = extractList(uniRes.value, 'universities');
@@ -205,6 +248,7 @@ export default function usePartnerCatalog() {
           uniRes.reason
         );
       }
+
 
       try {
         const catalog = buildCatalog(rawPrograms, rawUniversities);
@@ -216,14 +260,17 @@ export default function usePartnerCatalog() {
       }
     };
 
+
     load();
     return () => {
       cancelled = true;
     };
   }, [reloadKey]);
 
+
   return { ...state, reload: () => setReloadKey((k) => k + 1) };
 }
+
 
 // Fallback verified partner catalog for smooth development
 function getFallbackPartnerPrograms() {
