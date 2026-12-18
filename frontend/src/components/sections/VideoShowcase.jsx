@@ -1,36 +1,47 @@
+// Exact file location: frontend/src/components/sections/VideoShowcase.jsx
+
 import React from 'react';
-import { Play, Sparkles } from 'lucide-react';
+import { Play } from 'lucide-react';
 
 export default function VideoShowcase({ openConsultationModal }) {
   return (
-    <section className="py-16 bg-[#0c1f3d] text-white px-4 sm:px-6 lg:px-8 relative overflow-hidden">
-      <div className="max-w-5xl mx-auto text-center relative z-10">
-        <span className="text-[10px] font-heading font-bold uppercase tracking-widest text-[#f5b73b] bg-white/10 px-3 py-1 rounded-full border border-white/10 mb-4 inline-block">
+    <section className="relative py-20 px-4 sm:px-6 lg:px-8">
+      <div className="relative z-10 max-w-5xl mx-auto text-center">
+        {/* Eyebrow */}
+        <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#946500]">
           Student Life & Experience
-        </span>
+        </p>
 
-        <h2 className="font-heading font-extrabold text-2xl sm:text-4xl tracking-tight mb-4">
+        {/* Heading */}
+        <h2 className="mt-3 text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[#14305a]">
           Turkey Awaits You
         </h2>
+        <div className="mx-auto mt-4 h-1 w-16 rounded-full bg-[#f5b73b]" />
 
-        <p className="text-xs sm:text-sm text-[#c4d3e6] max-w-xl mx-auto mb-8">
+        {/* Subheading */}
+        <p className="mx-auto mt-5 max-w-xl text-sm sm:text-base leading-relaxed text-[#6B7C93]">
           Affordable European-standard education, vibrant student culture, and rich historical heritage right at the crossroads of East and West.
         </p>
 
-        {/* Video Banner Mockup */}
-        <div className="relative rounded-3xl overflow-hidden border border-white/20 shadow-2xl max-w-3xl mx-auto bg-slate-900 group">
+        {/* Video frame */}
+        <div className="group relative mx-auto mt-10 max-w-3xl overflow-hidden rounded-[24px] border border-slate-200 bg-[#14305A] shadow-2xl shadow-[#14305a]/20">
           <img
             src="https://images.unsplash.com/photo-1524231757912-21f4fe3a7200?w=1200&auto=format&fit=crop&q=80"
             alt="Study in Turkey"
-            className="w-full h-64 sm:h-96 object-cover opacity-80 group-hover:scale-102 transition-transform duration-500"
+            className="h-64 w-full object-cover transition-transform duration-700 group-hover:scale-105 sm:h-96"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0c1f3d] via-transparent to-transparent" />
 
+          {/* Navy fade at the bottom */}
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0B2A5C]/80 via-[#0B2A5C]/15 to-transparent" />
+
+          {/* Play button */}
           <button
+            type="button"
             onClick={openConsultationModal}
-            className="absolute inset-0 m-auto w-16 h-16 rounded-full bg-[#f5b73b] hover:bg-[#e4a428] text-[#14305a] flex items-center justify-center shadow-xl hover:scale-110 transition-transform"
+            aria-label="Watch the Study in Turkey video"
+            className="absolute inset-0 m-auto flex h-20 w-20 items-center justify-center rounded-full bg-[#f5b73b] text-[#14305a] shadow-xl shadow-[#f5b73b]/30 ring-8 ring-white/30 transition-transform duration-300 hover:scale-110 hover:bg-[#fcc434] cursor-pointer"
           >
-            <Play className="w-6 h-6 fill-current ml-1" />
+            <Play className="ml-1 h-7 w-7 fill-current" />
           </button>
         </div>
       </div>
