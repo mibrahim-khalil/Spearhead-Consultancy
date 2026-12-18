@@ -1,3 +1,5 @@
+// Exact file location: frontend/src/components/layout/Navbar.jsx
+
 import React, { useState, useEffect, useRef } from 'react';
 import {
   GraduationCap,
@@ -10,6 +12,13 @@ import {
   BookOpen,
   HelpCircle
 } from 'lucide-react';
+
+const linkCls = (active) =>
+  `relative py-2 text-[15px] font-medium transition cursor-pointer ${
+    active
+      ? 'font-semibold text-[#14305A] after:absolute after:-bottom-0.5 after:left-0 after:right-0 after:h-0.5 after:rounded-full after:bg-[#F5B73B]'
+      : 'text-slate-600 hover:text-[#1F7AAE]'
+  }`;
 
 export default function Navbar({
   user,
@@ -97,71 +106,63 @@ export default function Navbar({
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 bg-white transition-all duration-200 ${
+      className={`fixed top-0 left-0 right-0 z-50 flex items-center bg-white/90 backdrop-blur-md transition-all duration-200 h-20 sm:h-24 ${
         isScrolled
-          ? 'shadow-md border-b border-slate-200/80 h-20'
-          : 'border-b border-slate-100 h-22 sm:h-24'
-      } flex items-center`}
+          ? 'border-b border-slate-200/80 shadow-[0_8px_30px_-12px_rgba(20,48,90,0.18)]'
+          : 'border-b border-[#14305A]/5'
+      }`}
     >
       {/* ─── FULL-WIDTH SPACIOUS CONTAINER ─── */}
-      <div className="w-full px-6 sm:px-10 lg:px-14 flex items-center justify-between">
-        
-        {/* ────────────────── 1. PROMINENT SPEARHEAD BRAND LOGO ────────────────── */}
+      <div className="flex w-full items-center justify-between px-6 sm:px-10 lg:px-14">
+
+        {/* ────────────────── 1. SPEARHEAD BRAND LOGO ────────────────── */}
         <div
           onClick={() => handleNavClick('home')}
-          className="flex items-center cursor-pointer group select-none shrink-0 py-1"
+          className="group flex shrink-0 cursor-pointer select-none items-center py-1"
         >
           {!logoError ? (
             <img
               src="/spearhead-logo.png"
               alt="Spearhead Study Abroad"
-              className="h-12 sm:h-14 md:h-16 w-auto object-contain transition-transform duration-200 group-hover:scale-105"
+              className="h-12 w-auto object-contain transition-transform duration-200 group-hover:scale-105 sm:h-14 lg:h-16"
               onError={() => setLogoError(true)}
             />
           ) : (
             <div className="flex items-center gap-2.5">
-              <GraduationCap className="w-10 h-10 text-[#0066FF] stroke-[2.2]" />
-              <span className="text-2xl font-bold text-[#0066FF] tracking-tight">Spearhead</span>
+              <GraduationCap className="h-10 w-10 stroke-[2.2] text-[#14305A]" />
+              <span className="text-2xl font-bold tracking-tight text-[#14305A]">Spearhead</span>
             </div>
           )}
         </div>
 
-        {/* ────────────────── 2. RIGHT-ALIGNED NAVIGATION & ACTIONS ────────────────── */}
-        <div className="hidden lg:flex items-center gap-9">
+        {/* ────────────────── 2. NAVIGATION & ACTIONS (DESKTOP) ────────────────── */}
+        <div className="hidden items-center gap-9 lg:flex">
           {/* Navigation Links */}
           <nav className="flex items-center gap-8">
             <button
               onClick={() => handleNavClick('home')}
-              className={`text-[15px] font-medium transition cursor-pointer ${
-                currentView === 'home'
-                  ? 'text-[#0066FF] font-semibold'
-                  : 'text-slate-700 hover:text-[#0066FF]'
-              }`}
+              className={linkCls(currentView === 'home')}
             >
               Home
             </button>
 
             <button
               onClick={() => handleNavClick('home', 'about-section')}
-              className="text-[15px] font-medium text-slate-700 hover:text-[#0066FF] transition cursor-pointer"
+              className={linkCls(false)}
             >
               About
             </button>
 
             <button
               onClick={() => handleNavClick('home', 'programs-catalog')}
-              className="text-[15px] font-medium text-slate-700 hover:text-[#0066FF] transition cursor-pointer"
+              className={linkCls(false)}
             >
               Universities
             </button>
 
             <button
               onClick={() => handleNavClick('partner')}
-              className={`text-[15px] font-medium transition cursor-pointer ${
-                currentView === 'partner'
-                  ? 'text-[#0066FF] font-semibold'
-                  : 'text-slate-700 hover:text-[#0066FF]'
-              }`}
+              className={linkCls(currentView === 'partner')}
             >
               Be our Partner
             </button>
@@ -173,22 +174,18 @@ export default function Navbar({
                   setServicesDropdownOpen(!servicesDropdownOpen);
                   setResourcesDropdownOpen(false);
                 }}
-                className={`flex items-center gap-1.5 text-[15px] font-medium transition cursor-pointer py-2 ${
-                  isServicesActive
-                    ? 'text-[#FF6600] font-semibold'
-                    : 'text-slate-700 hover:text-[#0066FF]'
-                }`}
+                className={`flex items-center gap-1.5 ${linkCls(isServicesActive)}`}
               >
                 <span>Services</span>
                 <ChevronDown
-                  className={`w-4 h-4 transition-transform duration-200 ${
-                    servicesDropdownOpen ? 'rotate-180 text-[#FF6600]' : 'text-slate-500'
+                  className={`h-4 w-4 transition-transform duration-200 ${
+                    servicesDropdownOpen ? 'rotate-180 text-[#F5B73B]' : 'text-slate-400'
                   }`}
                 />
               </button>
 
               {servicesDropdownOpen && (
-                <div className="absolute top-full left-0 mt-2 w-64 bg-white rounded-2xl shadow-2xl border border-slate-100/80 py-3 z-50 animate-fadeIn">
+                <div className="animate-fadeIn absolute left-0 top-full z-50 mt-3 w-64 rounded-2xl border border-slate-100 bg-white py-3 shadow-2xl">
                   <div className="flex flex-col space-y-1">
                     {servicesList.map((item, index) => {
                       const isItemActive = currentView === item.view;
@@ -200,10 +197,10 @@ export default function Navbar({
                             handleNavClick(item.view);
                             setServicesDropdownOpen(false);
                           }}
-                          className={`w-full text-left px-5 py-2.5 text-sm font-medium transition cursor-pointer ${
+                          className={`w-full cursor-pointer px-5 py-2.5 text-left text-sm font-medium transition ${
                             isItemActive
-                              ? 'text-[#0066FF] bg-blue-50/60 font-semibold'
-                              : 'text-slate-700 hover:text-[#0066FF] hover:bg-slate-50/80'
+                              ? 'bg-[#EAF3FA] font-semibold text-[#14305A]'
+                              : 'text-slate-600 hover:bg-[#EAF3FA]/60 hover:text-[#1F7AAE]'
                           }`}
                         >
                           {item.label}
@@ -222,35 +219,31 @@ export default function Navbar({
                   setResourcesDropdownOpen(!resourcesDropdownOpen);
                   setServicesDropdownOpen(false);
                 }}
-                className={`flex items-center gap-1.5 text-[15px] font-medium transition cursor-pointer py-2 ${
-                  resourcesDropdownOpen
-                    ? 'text-[#0066FF] font-semibold'
-                    : 'text-slate-700 hover:text-[#0066FF]'
-                }`}
+                className={`flex items-center gap-1.5 ${linkCls(resourcesDropdownOpen)}`}
               >
                 <span>Resources</span>
                 <ChevronDown
-                  className={`w-4 h-4 transition-transform duration-200 ${
-                    resourcesDropdownOpen ? 'rotate-180 text-[#0066FF]' : 'text-slate-500'
+                  className={`h-4 w-4 transition-transform duration-200 ${
+                    resourcesDropdownOpen ? 'rotate-180 text-[#F5B73B]' : 'text-slate-400'
                   }`}
                 />
               </button>
 
               {resourcesDropdownOpen && (
-                <div className="absolute top-full right-0 mt-2 w-64 bg-white rounded-2xl shadow-2xl border border-slate-100/80 py-3 z-50 animate-fadeIn">
+                <div className="animate-fadeIn absolute right-0 top-full z-50 mt-3 w-64 rounded-2xl border border-slate-100 bg-white py-3 shadow-2xl">
                   <div className="flex flex-col space-y-1">
                     <button
                       onClick={() => handleNavClick('home', 'process-section')}
-                      className="w-full text-left px-5 py-2.5 text-sm font-medium text-slate-700 hover:text-[#0066FF] hover:bg-slate-50 transition flex items-center gap-2.5 cursor-pointer"
+                      className="flex w-full cursor-pointer items-center gap-2.5 px-5 py-2.5 text-left text-sm font-medium text-slate-600 transition hover:bg-[#EAF3FA]/60 hover:text-[#1F7AAE]"
                     >
-                      <BookOpen className="w-4 h-4 text-slate-400" />
+                      <BookOpen className="h-4 w-4 text-[#1F7AAE]" />
                       <span>7-Step Admission Guide</span>
                     </button>
                     <button
                       onClick={() => handleNavClick('home', 'faq-section')}
-                      className="w-full text-left px-5 py-2.5 text-sm font-medium text-slate-700 hover:text-[#0066FF] hover:bg-slate-50 transition flex items-center gap-2.5 cursor-pointer"
+                      className="flex w-full cursor-pointer items-center gap-2.5 px-5 py-2.5 text-left text-sm font-medium text-slate-600 transition hover:bg-[#EAF3FA]/60 hover:text-[#1F7AAE]"
                     >
-                      <HelpCircle className="w-4 h-4 text-slate-400" />
+                      <HelpCircle className="h-4 w-4 text-[#1F7AAE]" />
                       <span>Frequently Asked Questions</span>
                     </button>
                   </div>
@@ -264,11 +257,11 @@ export default function Navbar({
             {!isStaff && onOpenWishlist && wishlistCount > 0 && (
               <button
                 onClick={onOpenWishlist}
-                className="relative px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition flex items-center gap-2 cursor-pointer shadow-2xs"
+                className="relative flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-slate-700 shadow-sm transition hover:bg-slate-50"
                 title="View your shortlisted choices"
               >
-                <Heart className="w-4 h-4 text-rose-500 fill-rose-500" />
-                <span className="w-4 h-4 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center">
+                <Heart className="h-4 w-4 fill-rose-500 text-rose-500" />
+                <span className="flex h-4 w-4 items-center justify-center rounded-full bg-rose-500 text-[10px] font-bold text-white">
                   {wishlistCount}
                 </span>
               </button>
@@ -278,32 +271,32 @@ export default function Navbar({
               <div className="flex items-center gap-2.5">
                 <button
                   onClick={() => handleNavClick(isStaff ? 'staff-admin' : 'student-portal')}
-                  className="px-5 py-2.5 rounded-xl bg-[#0066FF] hover:bg-[#0052cc] text-white text-sm font-semibold transition cursor-pointer flex items-center gap-2 shadow-xs"
+                  className="flex cursor-pointer items-center gap-2 rounded-xl bg-[#14305A] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#0c1f3d]"
                 >
-                  <LayoutDashboard className="w-4 h-4" />
+                  <LayoutDashboard className="h-4 w-4" />
                   <span>{isStaff ? 'Admin Console' : 'My Portal'}</span>
                 </button>
 
                 <button
                   onClick={onLogout}
-                  className="p-2.5 rounded-xl border border-slate-200 hover:bg-rose-50 text-slate-400 hover:text-rose-600 transition cursor-pointer"
+                  className="cursor-pointer rounded-xl border border-slate-200 p-2.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
                   title="Sign Out"
                 >
-                  <LogOut className="w-4 h-4" />
+                  <LogOut className="h-4 w-4" />
                 </button>
               </div>
             ) : (
               <div className="flex items-center gap-3">
                 <button
                   onClick={() => onOpenAuth('signin')}
-                  className="px-7 py-2.5 rounded-xl bg-[#0066FF] hover:bg-[#0052cc] text-white text-[15px] font-semibold transition cursor-pointer shadow-xs"
+                  className="cursor-pointer rounded-xl bg-[#14305A] px-7 py-2.5 text-[15px] font-semibold text-white shadow-sm transition hover:bg-[#0c1f3d]"
                 >
                   Sign In
                 </button>
 
                 <button
                   onClick={() => handleNavClick('apply-now')}
-                  className="px-7 py-2.5 rounded-xl bg-[#FF6600] hover:bg-[#e65c00] text-white text-[15px] font-semibold transition cursor-pointer shadow-xs"
+                  className="cursor-pointer rounded-xl bg-gradient-to-r from-[#F5B73B] to-[#FCC434] px-7 py-2.5 text-[15px] font-bold text-[#14305A] shadow-md shadow-[#F5B73B]/30 transition hover:brightness-105"
                 >
                   Apply Now
                 </button>
@@ -313,14 +306,14 @@ export default function Navbar({
         </div>
 
         {/* ────────────────── 3. MOBILE HAMBURGER TOGGLE ────────────────── */}
-        <div className="flex lg:hidden items-center gap-2.5">
+        <div className="flex items-center gap-2.5 lg:hidden">
           {!isStaff && onOpenWishlist && wishlistCount > 0 && (
             <button
               onClick={onOpenWishlist}
-              className="relative p-2.5 rounded-xl border border-slate-200 bg-white text-slate-700"
+              className="relative rounded-xl border border-slate-200 bg-white p-2.5 text-slate-700"
             >
-              <Heart className="w-5 h-5 text-rose-500 fill-rose-500" />
-              <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-500 text-white text-[9px] font-black flex items-center justify-center">
+              <Heart className="h-5 w-5 fill-rose-500 text-rose-500" />
+              <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-rose-500 text-[9px] font-black text-white">
                 {wishlistCount}
               </span>
             </button>
@@ -328,55 +321,57 @@ export default function Navbar({
 
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="p-2.5 rounded-xl text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+            className="cursor-pointer rounded-xl p-2.5 text-[#14305A] transition hover:bg-[#EAF3FA]"
           >
-            {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
           </button>
         </div>
       </div>
 
       {/* ────────────────── 4. MOBILE DRAWER MENU ────────────────── */}
       {mobileMenuOpen && (
-        <div className="lg:hidden absolute top-full left-0 right-0 bg-white border-b border-slate-200 px-6 pt-3 pb-6 space-y-3 shadow-xl animate-fadeIn">
+        <div className="animate-fadeIn absolute left-0 right-0 top-full space-y-3 border-b border-slate-200 bg-white px-6 pb-6 pt-3 shadow-xl lg:hidden">
           <div className="flex flex-col space-y-1">
             <button
               onClick={() => handleNavClick('home')}
-              className={`w-full text-left p-2.5 rounded-xl text-sm font-semibold ${
-                currentView === 'home' ? 'bg-blue-50 text-[#0066FF]' : 'text-slate-700'
+              className={`w-full rounded-xl p-2.5 text-left text-sm font-semibold ${
+                currentView === 'home' ? 'bg-[#EAF3FA] text-[#14305A]' : 'text-slate-600'
               }`}
             >
               Home
             </button>
             <button
               onClick={() => handleNavClick('home', 'about-section')}
-              className="w-full text-left p-2.5 rounded-xl text-sm font-semibold text-slate-700"
+              className="w-full rounded-xl p-2.5 text-left text-sm font-semibold text-slate-600"
             >
               About
             </button>
             <button
               onClick={() => handleNavClick('home', 'programs-catalog')}
-              className="w-full text-left p-2.5 rounded-xl text-sm font-semibold text-slate-700"
+              className="w-full rounded-xl p-2.5 text-left text-sm font-semibold text-slate-600"
             >
               Universities
             </button>
             <button
               onClick={() => handleNavClick('partner')}
-              className={`w-full text-left p-2.5 rounded-xl text-sm font-semibold ${
-                currentView === 'partner' ? 'bg-blue-50 text-[#0066FF]' : 'text-slate-700'
+              className={`w-full rounded-xl p-2.5 text-left text-sm font-semibold ${
+                currentView === 'partner' ? 'bg-[#EAF3FA] text-[#14305A]' : 'text-slate-600'
               }`}
             >
               Be our Partner
             </button>
 
             {/* Mobile Services Sub-items */}
-            <div className="pt-2 pl-2 border-t border-slate-100">
-              <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Services</p>
+            <div className="border-t border-slate-100 pl-2 pt-2">
+              <p className="mb-1 text-xs font-bold uppercase tracking-wider text-[#946500]">Services</p>
               {servicesList.map((item, index) => (
                 <button
                   key={index}
                   onClick={() => handleNavClick(item.view)}
-                  className={`w-full text-left py-1.5 text-xs font-medium ${
-                    currentView === item.view ? 'text-[#0066FF] font-bold' : 'text-slate-600 hover:text-[#0066FF]'
+                  className={`w-full py-1.5 text-left text-xs font-medium ${
+                    currentView === item.view
+                      ? 'font-bold text-[#14305A]'
+                      : 'text-slate-600 hover:text-[#1F7AAE]'
                   }`}
                 >
                   • {item.label}
@@ -385,14 +380,14 @@ export default function Navbar({
             </div>
           </div>
 
-          <div className="pt-3 border-t border-slate-100 flex flex-col gap-2">
+          <div className="flex flex-col gap-2 border-t border-slate-100 pt-3">
             {activeUser ? (
               <>
                 <button
                   onClick={() => handleNavClick(isStaff ? 'staff-admin' : 'student-portal')}
-                  className="w-full py-2.5 rounded-xl bg-[#0066FF] text-white text-sm font-semibold flex items-center justify-center gap-2"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#14305A] py-2.5 text-sm font-semibold text-white"
                 >
-                  <LayoutDashboard className="w-4 h-4" />
+                  <LayoutDashboard className="h-4 w-4" />
                   <span>{isStaff ? 'Staff Control Center' : 'My Portal'}</span>
                 </button>
                 <button
@@ -400,7 +395,7 @@ export default function Navbar({
                     onLogout();
                     setMobileMenuOpen(false);
                   }}
-                  className="w-full py-2 rounded-xl text-xs font-semibold text-rose-600 bg-rose-50"
+                  className="w-full rounded-xl bg-rose-50 py-2 text-xs font-semibold text-rose-600"
                 >
                   Sign Out ({activeUser.name || 'User'})
                 </button>
@@ -412,13 +407,13 @@ export default function Navbar({
                     onOpenAuth('signin');
                     setMobileMenuOpen(false);
                   }}
-                  className="w-full py-2.5 rounded-xl bg-[#0066FF] text-white text-sm font-semibold text-center"
+                  className="w-full rounded-xl bg-[#14305A] py-2.5 text-center text-sm font-semibold text-white"
                 >
                   Sign In
                 </button>
                 <button
                   onClick={() => handleNavClick('apply-now')}
-                  className="w-full py-2.5 rounded-xl bg-[#FF6600] text-white text-sm font-semibold text-center"
+                  className="w-full rounded-xl bg-gradient-to-r from-[#F5B73B] to-[#FCC434] py-2.5 text-center text-sm font-bold text-[#14305A]"
                 >
                   Apply Now
                 </button>
