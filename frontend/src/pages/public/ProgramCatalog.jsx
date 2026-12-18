@@ -1,3 +1,5 @@
+// Exact file location: frontend/src/pages/public/ProgramCatalog.jsx
+
 import React, { useState, useEffect, useMemo } from 'react';
 import axios from 'axios';
 import {
@@ -42,6 +44,8 @@ export default function ProgramCatalog({
   onApply,
   wishlist = [],
   onToggleWishlist,
+  onOpenUniversity,
+  onOpenProgram,
   isStaff = false,
 }) {
   const [programs, setPrograms] = useState([]);
@@ -378,6 +382,8 @@ export default function ProgramCatalog({
                 onApply={onApply}
                 isWishlisted={isWishlisted}
                 onToggleWishlist={handleWishlistClick}
+                onOpenUniversity={onOpenUniversity}
+                onOpenProgram={onOpenProgram}
                 isStaff={isStaff}
                 currency={currency}
               />
