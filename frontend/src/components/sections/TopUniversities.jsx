@@ -1,14 +1,13 @@
+// Exact file location: frontend/src/components/sections/TopUniversities.jsx
+
 import React from 'react';
 import {
   Building2,
   MapPin,
   DollarSign,
-  Home,
-  Users,
   Award,
   ArrowRight,
   Globe2,
-  CheckCircle2
 } from 'lucide-react';
 
 const featuredUnis = [
@@ -59,28 +58,29 @@ export default function TopUniversities({ setCurrentView, onOpenConsultation }) 
 
   return (
     <section id="universities" className="py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-      
+
       {/* Section Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
+      <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 text-[#0066FF] text-xs font-bold mb-2.5">
-            <Building2 className="w-3.5 h-3.5" />
-            <span>Direct Partner Institutions</span>
-          </div>
-          <h2 className="text-3xl font-extrabold text-[#0F1E36] tracking-tight">
+          <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#946500]">
+            Direct Partner Institutions
+          </p>
+          <h2 className="mt-2 text-3xl sm:text-4xl font-extrabold text-[#14305a] tracking-tight">
             Top Ranked Partner Universities
           </h2>
-          <p className="text-sm text-slate-500 mt-1.5 max-w-xl">
+          <div className="mt-3 h-1 w-16 rounded-full bg-[#f5b73b]" />
+          <p className="mt-4 text-sm text-[#6B7C93] max-w-xl leading-relaxed">
             Official agreements with leading foundation and state universities in Istanbul & Ankara with guaranteed scholarship placements.
           </p>
         </div>
 
         <button
+          type="button"
           onClick={() => {
             if (setCurrentView) setCurrentView('top-10-universities');
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
-          className="text-sm font-bold text-[#0066FF] hover:text-[#0052cc] flex items-center gap-1.5 cursor-pointer self-start md:self-auto"
+          className="text-sm font-bold text-[#1F7AAE] hover:text-[#14305a] flex items-center gap-1.5 cursor-pointer self-start md:self-auto transition"
         >
           <span>View All Top 10 Turkish Universities</span>
           <ArrowRight className="w-4 h-4" />
@@ -88,83 +88,84 @@ export default function TopUniversities({ setCurrentView, onOpenConsultation }) 
       </div>
 
       {/* Universities Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-7 mb-12">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7 mb-12">
         {featuredUnis.map((uni, idx) => (
           <div
             key={idx}
-            className="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between group"
+            className="group bg-white rounded-[24px] border border-slate-200 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 overflow-hidden flex flex-col"
           >
-            <div>
-              {/* Campus Image Header */}
-              <div className="h-52 w-full relative overflow-hidden bg-slate-100">
-                <img
-                  src={uni.image}
-                  alt={uni.name}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+            {/* Gold accent bar */}
+            <div className="h-1.5 w-full bg-gradient-to-r from-[#f5b73b] to-[#fcc434]" />
 
-                <span className="absolute top-3 left-3 bg-[#0F1E36]/90 backdrop-blur-md text-white font-bold text-[11px] px-3 py-1 rounded-full flex items-center gap-1.5">
-                  <MapPin className="w-3 h-3 text-[#FF6600]" />
-                  <span>{uni.city}, Turkey</span>
-                </span>
-
-                <span className="absolute bottom-3 right-3 bg-[#FF6600] text-white font-extrabold text-[11px] px-3 py-1 rounded-full shadow-sm flex items-center gap-1">
-                  <Award className="w-3 h-3" />
-                  <span>{uni.scholarship}</span>
-                </span>
-              </div>
-
-              {/* University Details */}
-              <div className="p-6">
-                <h3 className="font-bold text-lg text-[#0F1E36] group-hover:text-[#0066FF] transition mb-2">
-                  {uni.name}
-                </h3>
-                <p className="text-xs text-slate-500 leading-relaxed mb-5 font-normal">
-                  {uni.desc}
-                </p>
-
-                {/* Popular Majors Tags */}
-                <div className="mb-5 flex flex-wrap gap-1.5">
-                  {uni.popularMajors.map((major, i) => (
-                    <span
-                      key={i}
-                      className="text-[10px] font-semibold bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md"
-                    >
-                      {major}
-                    </span>
-                  ))}
+            <div className="p-6 flex flex-col flex-1">
+              {/* Header: icon tile, name, city */}
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 shrink-0 rounded-2xl bg-[#eaf3fa] text-[#1F7AAE] flex items-center justify-center">
+                  <Building2 className="w-6 h-6" />
                 </div>
-
-                {/* Info Grid */}
-                <div className="grid grid-cols-2 gap-3 pt-4 border-t border-slate-100 text-xs">
-                  <div className="flex items-center gap-2">
-                    <DollarSign className="w-4 h-4 text-[#0066FF]" />
-                    <div>
-                      <span className="block text-[10px] text-slate-400 font-bold uppercase">From</span>
-                      <strong className="text-[#0F1E36] font-bold">{uni.minTuition}/yr</strong>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <Globe2 className="w-4 h-4 text-[#0066FF]" />
-                    <div>
-                      <span className="block text-[10px] text-slate-400 font-bold uppercase">Medium</span>
-                      <strong className="text-[#0F1E36] font-bold">{uni.language}</strong>
-                    </div>
-                  </div>
+                <div className="min-w-0">
+                  <h3 className="font-extrabold text-[#14305a] leading-snug group-hover:text-[#1F7AAE] transition">
+                    {uni.name}
+                  </h3>
+                  <p className="flex items-center gap-1 text-xs text-[#6B7C93] mt-0.5">
+                    <MapPin className="w-3.5 h-3.5" />
+                    <span>{uni.city}, Turkey</span>
+                  </p>
                 </div>
               </div>
-            </div>
 
-            {/* Action Footer */}
-            <div className="p-6 pt-0">
+              {/* Scholarship pill */}
+              <span className="mt-5 inline-flex items-center gap-1.5 self-start px-3 py-1 rounded-full bg-[#fff9e9] border border-[#fcc434]/40 text-[#946500] text-[11px] font-extrabold uppercase tracking-wide">
+                <Award className="w-3.5 h-3.5" />
+                <span>{uni.scholarship}</span>
+              </span>
+
+              {/* Description */}
+              <p className="mt-4 text-sm text-[#6B7C93] leading-relaxed">
+                {uni.desc}
+              </p>
+
+              {/* Popular majors */}
+              <div className="mt-4 flex flex-wrap gap-1.5">
+                {uni.popularMajors.map((major, i) => (
+                  <span
+                    key={i}
+                    className="text-[11px] font-semibold bg-[#eef5fa] text-[#14305a] px-2.5 py-1 rounded-lg"
+                  >
+                    {major}
+                  </span>
+                ))}
+              </div>
+
+              {/* Info boxes */}
+              <div className="mt-5 grid grid-cols-2 gap-3">
+                <div className="rounded-2xl border border-[#fcc434]/30 bg-[#fffbf1] px-4 py-3">
+                  <div className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-[#946500]">
+                    <DollarSign className="w-3.5 h-3.5" />
+                    <span>From</span>
+                  </div>
+                  <p className="mt-1 text-sm font-extrabold text-[#14305a]">{uni.minTuition}/yr</p>
+                </div>
+
+                <div className="rounded-2xl border border-slate-200 bg-[#f5f8fc] px-4 py-3">
+                  <div className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-[#6B7C93]">
+                    <Globe2 className="w-3.5 h-3.5" />
+                    <span>Medium</span>
+                  </div>
+                  <p className="mt-1 text-sm font-extrabold text-[#14305a]">{uni.language}</p>
+                </div>
+              </div>
+
+              {/* Action */}
               <button
+                type="button"
                 onClick={handleApplyClick}
-                className="w-full py-3 rounded-xl font-bold text-xs bg-[#0066FF] hover:bg-[#0052cc] text-white transition flex items-center justify-center gap-1.5 shadow-sm cursor-pointer"
+                className="mt-auto pt-0 w-full"
               >
-                <span>Check Eligibility & Apply</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                <span className="mt-6 w-full py-3 rounded-xl font-extrabold text-sm bg-[#f5b73b] hover:bg-[#fcc434] text-[#14305a] transition flex items-center justify-center gap-2 shadow-md shadow-[#f5b73b]/20 cursor-pointer">
+                  <span>Check Eligibility & Apply</span>
+                  <ArrowRight className="w-4 h-4" />
+                </span>
               </button>
             </div>
           </div>
