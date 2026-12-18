@@ -1,16 +1,24 @@
+// Exact file location: frontend/src/App.jsx
+
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
+
+
 
 // 1. Layout Components
 import Navbar from './components/layout/Navbar';
 import Footer from './components/layout/Footer';
 import Backdrop from './components/layout/Backdrop';
 
+
+
 // 2. Modal & Drawer Components
 import ConsultationModal from './components/modals/ConsultationModal';
 import AuthModal from './components/modals/AuthModal';
 import ApplyModal from './components/modals/ApplyModal';
 import WishlistDrawer from './components/modals/WishlistDrawer';
+
+
 
 // 3. Homepage Section Components
 import HeroSearch from './components/sections/HeroSearch';
@@ -21,8 +29,13 @@ import VideoShowcase from './components/sections/VideoShowcase';
 import Testimonials from './components/sections/Testimonials';
 import PartnerLogos from './components/sections/PartnerLogos';
 
+
+
 // 4. Feature Pages & Views
 import ProgramCatalog from './pages/public/ProgramCatalog';
+import UniversityPage from './pages/public/UniversityPage';
+import UniversitiesPage from './pages/public/UniversitiesPage';
+import ProgramRequirementsPage from './pages/public/ProgramRequirementsPage';
 import BecomePartner from './pages/public/BecomePartner';
 import RequiredDocuments from './pages/public/RequiredDocuments';
 import ErasmusProgram from './pages/public/ErasmusProgram';
@@ -33,11 +46,15 @@ import ApplyNow from './pages/public/ApplyNow';
 import StudentPortal from './pages/student/StudentPortal';
 import StaffControlCenter from './pages/admin/StaffControlCenter';
 
+
+
 // Initialize Axios default token if stored
 const savedToken = localStorage.getItem('spearhead_token');
 if (savedToken) {
   axios.defaults.headers.common['Authorization'] = `Bearer ${savedToken}`;
 }
+
+
 
 export default function App() {
   // Navigation & View state
@@ -62,6 +79,16 @@ export default function App() {
     return 'home';
   });
 
+
+
+  // Selected university for the university page
+  const [selectedUniversity, setSelectedUniversity] = useState(null);
+
+  // Selected program for the program requirements page
+  const [selectedProgram, setSelectedProgram] = useState(null);
+
+
+
   // User session state
   const [user, setUser] = useState(() => {
     try {
@@ -72,15 +99,21 @@ export default function App() {
     }
   });
 
+
+
   const isStaff =
     user?.role === 'manager' ||
     user?.role === 'counselor' ||
     user?.role === 'admin' ||
     user?.role === 'super_admin';
 
+
+
   // Dedicated SaaS Portal View Check
   const isDedicatedPortalView =
     currentView === 'student-portal' || currentView === 'staff-admin';
+
+
 
   // Wishlist state (persisted in localStorage, max 3 choices)
   const [wishlist, setWishlist] = useState(() => {
@@ -92,12 +125,16 @@ export default function App() {
     }
   });
 
+
+
   // Modals state
   const [isConsultationOpen, setIsConsultationOpen] = useState(false);
   const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [authMode, setAuthMode] = useState('signin');
   const [isWishlistOpen, setIsWishlistOpen] = useState(false);
   const [selectedProgramForApply, setSelectedProgramForApply] = useState(null);
+
+
 
   // Global Program Filter State
   const [filters, setFilters] = useState({
@@ -110,6 +147,8 @@ export default function App() {
     sortBy: 'recommended',
   });
 
+
+
   // Keep Axios Authorization header synced
   useEffect(() => {
     const token = localStorage.getItem('spearhead_token');
@@ -120,10 +159,14 @@ export default function App() {
     }
   }, [user]);
 
+
+
   // Persist Wishlist
   useEffect(() => {
     localStorage.setItem('spearhead_wishlist', JSON.stringify(wishlist));
   }, [wishlist]);
+
+
 
   // Wishlist Handlers (Only students/guests can modify)
   const handleToggleWishlist = (program) => {
@@ -136,9 +179,13 @@ export default function App() {
     });
   };
 
+
+
   const handleRemoveFromWishlist = (programId) => {
     setWishlist((prev) => prev.filter((p) => p._id !== programId));
   };
+
+
 
   const handleAuthSuccess = (authenticatedUser) => {
     setUser(authenticatedUser);
@@ -146,6 +193,8 @@ export default function App() {
     if (token) {
       axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
     }
+
+
 
     if (
       authenticatedUser?.role === 'manager' ||
@@ -159,6 +208,8 @@ export default function App() {
     }
   };
 
+
+
   const handleLogout = () => {
     localStorage.removeItem('spearhead_token');
     localStorage.removeItem('spearhead_user');
@@ -166,6 +217,8 @@ export default function App() {
     setUser(null);
     setCurrentView('home');
   };
+
+
 
   const handleApplyClick = (program) => {
     if (!user) {
@@ -176,10 +229,42 @@ export default function App() {
     setSelectedProgramForApply(program);
   };
 
+
+
   const handleApplySuccess = () => {
     setSelectedProgramForApply(null);
     setCurrentView('student-portal');
   };
+
+
+
+  // Opens a separate university page. Accepts { id, name }.
+  const handleOpenUniversity = (uni) => {
+    if (!uni) return;
+    setSelectedUniversity(uni);
+    setCurrentView('university');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+
+
+  // Opens the program requirements page for one program.
+  const handleOpenProgram = (program) => {
+    if (!program) return;
+    setSelectedProgram(program);
+    setCurrentView('program-requirements');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+
+
+  // Opens the full list of partner universities.
+  const goToUniversities = () => {
+    setCurrentView('universities');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+
 
   const scrollToCatalog = () => {
     setCurrentView('home');
@@ -188,6 +273,8 @@ export default function App() {
       if (el) el.scrollIntoView({ behavior: 'smooth' });
     }, 100);
   };
+
+
 
   // ────────────────── IF STUDENT PORTAL VIEW (FULL SCREEN SIRA LAYOUT) ──────────────────
   if (currentView === 'student-portal') {
@@ -206,6 +293,8 @@ export default function App() {
     );
   }
 
+
+
   // ────────────────── IF STAFF ADMIN VIEW ──────────────────
   if (currentView === 'staff-admin') {
     return (
@@ -218,11 +307,15 @@ export default function App() {
     );
   }
 
+
+
   // ────────────────── PUBLIC WEBSITE LAYOUT ──────────────────
   return (
     <div className="relative min-h-screen text-[#334763] font-sans bg-[#f6f9fd] selection:bg-[#0066FF] selection:text-white flex flex-col justify-between">
       {/* Background Ambience */}
       <Backdrop />
+
+
 
       {/* Primary Navigation Header */}
       <Navbar
@@ -240,6 +333,8 @@ export default function App() {
         onOpenWishlist={() => !isStaff && setIsWishlistOpen(true)}
       />
 
+
+
       {/* Main Content Router */}
       <main className="relative z-10 pt-20 sm:pt-24 flex-grow">
         {/* VIEW 1: HOMEPAGE */}
@@ -252,6 +347,8 @@ export default function App() {
               onOpenConsultation={() => setCurrentView('apply-now')}
             />
 
+
+
             <DisciplineGrid
               onSelectDiscipline={(disc) => {
                 setFilters((prev) => ({ ...prev, discipline: disc }));
@@ -260,6 +357,8 @@ export default function App() {
               }}
             />
 
+
+
             <div id="programs-catalog">
               <ProgramCatalog
                 filters={filters}
@@ -267,9 +366,13 @@ export default function App() {
                 onApply={handleApplyClick}
                 wishlist={wishlist}
                 onToggleWishlist={handleToggleWishlist}
+                onOpenUniversity={handleOpenUniversity}
+                onOpenProgram={handleOpenProgram}
                 isStaff={isStaff}
               />
             </div>
+
+
 
             <div id="process-section">
               <StepsSection
@@ -278,10 +381,14 @@ export default function App() {
               />
             </div>
 
+
+
             <TopUniversities
               setCurrentView={setCurrentView}
-              onOpenConsultation={() => setCurrentView('apply-now')}
+              onOpenUniversity={handleOpenUniversity}
             />
+
+
 
             <VideoShowcase onOpenConsultation={() => setCurrentView('apply-now')} />
             <Testimonials />
@@ -289,17 +396,60 @@ export default function App() {
           </>
         )}
 
-        {/* VIEW 2: APPLY NOW INTAKE PAGE */}
+
+
+        {/* VIEW 2: UNIVERSITY PAGE (one university) */}
+        {currentView === 'university' && (
+          <UniversityPage
+            selectedUniversity={selectedUniversity}
+            onBackToCatalog={goToUniversities}
+            onOpenUniversity={handleOpenUniversity}
+            onOpenProgram={handleOpenProgram}
+            onApply={handleApplyClick}
+            wishlist={wishlist}
+            onToggleWishlist={handleToggleWishlist}
+            isStaff={isStaff}
+          />
+        )}
+
+
+
+        {/* VIEW 3: PROGRAM REQUIREMENTS (one program) */}
+        {currentView === 'program-requirements' && (
+          <ProgramRequirementsPage
+            program={selectedProgram}
+            onBack={() => setCurrentView('university')}
+            onApply={handleApplyClick}
+          />
+        )}
+
+
+
+        {/* VIEW 4: ALL PARTNER UNIVERSITIES */}
+        {currentView === 'universities' && (
+          <UniversitiesPage
+            onOpenUniversity={handleOpenUniversity}
+            onBackToHome={() => setCurrentView('home')}
+          />
+        )}
+
+
+
+        {/* VIEW 5: APPLY NOW INTAKE PAGE */}
         {currentView === 'apply-now' && (
           <ApplyNow onBackToHome={() => setCurrentView('home')} />
         )}
 
-        {/* VIEW 3: BECOME A PARTNER */}
+
+
+        {/* VIEW 6: BECOME A PARTNER */}
         {currentView === 'partner' && (
           <BecomePartner onBackToHome={() => setCurrentView('home')} />
         )}
 
-        {/* VIEW 4: REQUIRED DOCUMENTS */}
+
+
+        {/* VIEW 7: REQUIRED DOCUMENTS */}
         {currentView === 'required-documents' && (
           <RequiredDocuments
             onBackToHome={() => setCurrentView('home')}
@@ -307,7 +457,9 @@ export default function App() {
           />
         )}
 
-        {/* VIEW 5: ERASMUS EXCHANGE PROGRAM */}
+
+
+        {/* VIEW 8: ERASMUS EXCHANGE PROGRAM */}
         {currentView === 'erasmus-program' && (
           <ErasmusProgram
             onApplyClick={scrollToCatalog}
@@ -316,7 +468,9 @@ export default function App() {
           />
         )}
 
-        {/* VIEW 6: COST OF LIVING IN TURKEY */}
+
+
+        {/* VIEW 9: COST OF LIVING IN TURKEY */}
         {currentView === 'cost-of-living' && (
           <CostOfLiving
             onBackToHome={() => setCurrentView('home')}
@@ -325,7 +479,9 @@ export default function App() {
           />
         )}
 
-        {/* VIEW 7: TOP 10 UNIVERSITIES IN TURKEY */}
+
+
+        {/* VIEW 10: TOP 10 UNIVERSITIES IN TURKEY */}
         {currentView === 'top-10-universities' && (
           <Top10Universities
             onBackToHome={() => setCurrentView('home')}
@@ -334,7 +490,9 @@ export default function App() {
           />
         )}
 
-        {/* VIEW 8: TURKISH EQUIVALENCE PROCESS */}
+
+
+        {/* VIEW 11: TURKISH EQUIVALENCE PROCESS */}
         {currentView === 'turkish-equivalence' && (
           <TurkishEquivalence
             onBackToHome={() => setCurrentView('home')}
@@ -342,6 +500,8 @@ export default function App() {
           />
         )}
       </main>
+
+
 
       {/* Footer */}
       <Footer
@@ -353,6 +513,8 @@ export default function App() {
         }}
       />
 
+
+
       {/* Split-Screen Auth Portal */}
       <AuthModal
         isOpen={isAuthOpen}
@@ -360,6 +522,8 @@ export default function App() {
         onClose={() => setIsAuthOpen(false)}
         onAuthSuccess={handleAuthSuccess}
       />
+
+
 
       {/* Wishlist Drawer */}
       {!isStaff && (
@@ -371,6 +535,8 @@ export default function App() {
           onApply={handleApplyClick}
         />
       )}
+
+
 
       {/* Program Application Modal */}
       {selectedProgramForApply && (
