@@ -1,6 +1,7 @@
 // Exact file location: frontend/src/components/layout/Navbar.jsx
 
 
+
 import React, { useState, useEffect, useRef } from 'react';
 import {
   GraduationCap,
@@ -15,12 +16,14 @@ import {
 } from 'lucide-react';
 
 
+
 const linkCls = (active) =>
   `relative py-2 text-[15px] font-medium transition cursor-pointer ${
     active
       ? 'font-semibold text-[#14305A] after:absolute after:-bottom-0.5 after:left-0 after:right-0 after:h-0.5 after:rounded-full after:bg-[#F5B73B]'
       : 'text-slate-600 hover:text-[#1F7AAE]'
   }`;
+
 
 
 export default function Navbar({
@@ -41,8 +44,10 @@ export default function Navbar({
   const [logoError, setLogoError] = useState(false);
 
 
+
   const servicesRef = useRef(null);
   const resourcesRef = useRef(null);
+
 
 
   const activeUser = user || currentUser;
@@ -52,6 +57,7 @@ export default function Navbar({
     activeUser?.role === 'admin' ||
     activeUser?.role === 'super_admin' ||
     activeUser?.role === 'staff';
+
 
 
   // Handle outside click for dropdowns
@@ -69,6 +75,7 @@ export default function Navbar({
   }, []);
 
 
+
   // Track scroll position for subtle shadow
   useEffect(() => {
     const handleScroll = () => {
@@ -79,11 +86,13 @@ export default function Navbar({
   }, []);
 
 
+
   const handleNavClick = (viewName, scrollTargetId = null) => {
     if (setCurrentView) setCurrentView(viewName);
     setMobileMenuOpen(false);
     setServicesDropdownOpen(false);
     setResourcesDropdownOpen(false);
+
 
 
     if (scrollTargetId) {
@@ -97,6 +106,7 @@ export default function Navbar({
   };
 
 
+
   // Exact Services items matching CheckUni
   const servicesList = [
     { label: 'Required Documents', view: 'required-documents' },
@@ -105,6 +115,7 @@ export default function Navbar({
     { label: 'Top 10 Universities In Turkey', view: 'top-10-universities' },
     { label: 'Turkish Equivalence Process', view: 'turkish-equivalence' },
   ];
+
 
 
   const isServicesActive =
@@ -116,8 +127,14 @@ export default function Navbar({
     currentView === 'turkish-equivalence';
 
 
+
   const isUniversitiesActive =
     currentView === 'universities' || currentView === 'university';
+
+
+
+  const isAboutActive = currentView === 'about';
+
 
 
   return (
@@ -130,6 +147,7 @@ export default function Navbar({
     >
       {/* ─── FULL-WIDTH SPACIOUS CONTAINER ─── */}
       <div className="flex w-full items-center justify-between px-6 sm:px-10 lg:px-14">
+
 
 
         {/* ────────────────── 1. SPEARHEAD BRAND LOGO ────────────────── */}
@@ -153,6 +171,7 @@ export default function Navbar({
         </div>
 
 
+
         {/* ────────────────── 2. NAVIGATION & ACTIONS (DESKTOP) ────────────────── */}
         <div className="hidden items-center gap-9 lg:flex">
           {/* Navigation Links */}
@@ -165,12 +184,14 @@ export default function Navbar({
             </button>
 
 
+
             <button
-              onClick={() => handleNavClick('home', 'about-section')}
-              className={linkCls(false)}
+              onClick={() => handleNavClick('about')}
+              className={linkCls(isAboutActive)}
             >
               About
             </button>
+
 
 
             <button
@@ -181,12 +202,14 @@ export default function Navbar({
             </button>
 
 
+
             <button
               onClick={() => handleNavClick('partner')}
               className={linkCls(currentView === 'partner')}
             >
               Be our Partner
             </button>
+
 
 
             {/* Services Dropdown */}
@@ -207,11 +230,13 @@ export default function Navbar({
               </button>
 
 
+
               {servicesDropdownOpen && (
                 <div className="animate-fadeIn absolute left-0 top-full z-50 mt-3 w-64 rounded-2xl border border-slate-100 bg-white py-3 shadow-2xl">
                   <div className="flex flex-col space-y-1">
                     {servicesList.map((item, index) => {
                       const isItemActive = currentView === item.view;
+
 
 
                       return (
@@ -237,6 +262,7 @@ export default function Navbar({
             </div>
 
 
+
             {/* Resources Dropdown */}
             <div className="relative" ref={resourcesRef}>
               <button
@@ -253,6 +279,7 @@ export default function Navbar({
                   }`}
                 />
               </button>
+
 
 
               {resourcesDropdownOpen && (
@@ -279,6 +306,7 @@ export default function Navbar({
           </nav>
 
 
+
           {/* Action Buttons */}
           <div className="flex items-center gap-3.5">
             {!isStaff && onOpenWishlist && wishlistCount > 0 && (
@@ -295,6 +323,7 @@ export default function Navbar({
             )}
 
 
+
             {activeUser ? (
               <div className="flex items-center gap-2.5">
                 <button
@@ -304,6 +333,7 @@ export default function Navbar({
                   <LayoutDashboard className="h-4 w-4" />
                   <span>{isStaff ? 'Admin Console' : 'My Portal'}</span>
                 </button>
+
 
 
                 <button
@@ -324,6 +354,7 @@ export default function Navbar({
                 </button>
 
 
+
                 <button
                   onClick={() => handleNavClick('apply-now')}
                   className="cursor-pointer rounded-xl bg-gradient-to-r from-[#F5B73B] to-[#FCC434] px-7 py-2.5 text-[15px] font-bold text-[#14305A] shadow-md shadow-[#F5B73B]/30 transition hover:brightness-105"
@@ -334,6 +365,7 @@ export default function Navbar({
             )}
           </div>
         </div>
+
 
 
         {/* ────────────────── 3. MOBILE HAMBURGER TOGGLE ────────────────── */}
@@ -351,6 +383,7 @@ export default function Navbar({
           )}
 
 
+
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             className="cursor-pointer rounded-xl p-2.5 text-[#14305A] transition hover:bg-[#EAF3FA]"
@@ -359,6 +392,7 @@ export default function Navbar({
           </button>
         </div>
       </div>
+
 
 
       {/* ────────────────── 4. MOBILE DRAWER MENU ────────────────── */}
@@ -374,8 +408,10 @@ export default function Navbar({
               Home
             </button>
             <button
-              onClick={() => handleNavClick('home', 'about-section')}
-              className="w-full rounded-xl p-2.5 text-left text-sm font-semibold text-slate-600"
+              onClick={() => handleNavClick('about')}
+              className={`w-full rounded-xl p-2.5 text-left text-sm font-semibold ${
+                isAboutActive ? 'bg-[#EAF3FA] text-[#14305A]' : 'text-slate-600'
+              }`}
             >
               About
             </button>
@@ -397,6 +433,7 @@ export default function Navbar({
             </button>
 
 
+
             {/* Mobile Services Sub-items */}
             <div className="border-t border-slate-100 pl-2 pt-2">
               <p className="mb-1 text-xs font-bold uppercase tracking-wider text-[#946500]">Services</p>
@@ -415,6 +452,7 @@ export default function Navbar({
               ))}
             </div>
           </div>
+
 
 
           <div className="flex flex-col gap-2 border-t border-slate-100 pt-3">
