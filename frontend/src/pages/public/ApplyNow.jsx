@@ -2,7 +2,15 @@
 
 import React, { useState } from 'react';
 import axios from 'axios';
-import { CheckCircle2, AlertCircle, Loader2, Sparkles, ArrowLeft } from 'lucide-react';
+import {
+  CheckCircle2,
+  AlertCircle,
+  Loader2,
+  Sparkles,
+  ArrowLeft,
+  ArrowRight,
+  ShieldCheck
+} from 'lucide-react';
 import {
   STUDY_LEVELS,
   GENDER_OPTIONS,
@@ -19,8 +27,13 @@ import {
 
 const DATE_RE = /^\d{2}\/\d{2}\/\d{4}$/;
 
+// Split the disclaimer paragraph into separate points (1., 2., 3., ...)
+const DISCLAIMER_POINTS = DISCLAIMER_TEXT.split(/\s+(?=\d+\.\s)/)
+  .map((point) => point.replace(/^\d+\.\s*/, '').trim())
+  .filter(Boolean);
+
 const inputCls =
-  'w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-[#0066FF] focus:ring-2 focus:ring-[#0066FF]/20 text-sm outline-none transition bg-white';
+  'w-full rounded-xl border border-slate-200 bg-[#F8FBFE] px-4 py-3 text-sm text-[#14305A] placeholder:text-slate-400 outline-none transition focus:border-[#1F7AAE] focus:bg-white focus:ring-4 focus:ring-[#1F7AAE]/15';
 
 const createInitialForm = (program = '') => ({
   fullName: '',
@@ -70,21 +83,22 @@ const createInitialForm = (program = '') => ({
 
 function SectionCard({ title, children }) {
   return (
-    <section className="rounded-2xl border border-slate-200 overflow-hidden bg-white shadow-sm">
-      <div className="bg-[#0F1E36] px-5 py-3 border-b-2 border-[#D4A93C]">
-        <h3 className="text-xs sm:text-sm font-bold tracking-wider text-[#D4A93C] uppercase">
+    <section className="overflow-hidden rounded-3xl border border-white bg-white/90 shadow-[0_12px_40px_-14px_rgba(20,48,90,0.22)] backdrop-blur-sm">
+      <div className="bg-gradient-to-r from-[#14305A] to-[#0B2A5C] px-5 py-4 sm:px-7">
+        <h3 className="text-xs font-bold uppercase tracking-wider text-[#FCC434] sm:text-sm">
           {title}
         </h3>
       </div>
-      <div className="p-5 sm:p-6">{children}</div>
+      <div className="h-0.5 bg-gradient-to-r from-[#F5B73B] via-[#FCC434] to-[#F5B73B]/10" />
+      <div className="p-5 sm:p-7">{children}</div>
     </section>
   );
 }
 
 function Field({ label, required = false, className = '', children }) {
   return (
-    <div className={`space-y-1.5 ${className}`}>
-      <label className="block text-xs font-bold text-slate-700">
+    <div className={`space-y-2 ${className}`}>
+      <label className="block text-xs font-bold text-[#14305A]">
         {label}
         {required && <span className="text-rose-500"> *</span>}
       </label>
@@ -124,31 +138,38 @@ function ChoiceGroup({ name, options, value, onChange, multi = false }) {
   const isChecked = (opt) => (multi ? value.includes(opt) : value === opt);
 
   return (
-    <div className="flex flex-wrap gap-x-5 gap-y-2 pt-1">
-      {options.map((opt) => (
-        <label
-          key={opt}
-          className="inline-flex items-center gap-2 text-sm text-slate-700 cursor-pointer select-none"
-        >
-          <input
-            type={multi ? 'checkbox' : 'radio'}
-            name={name}
-            value={opt}
-            checked={isChecked(opt)}
-            onChange={() => onChange(opt)}
-            className="w-4 h-4 accent-[#0F1E36] cursor-pointer"
-          />
-          {opt}
-        </label>
-      ))}
+    <div className="flex flex-wrap gap-2.5 pt-1">
+      {options.map((opt) => {
+        const checked = isChecked(opt);
+        return (
+          <label
+            key={opt}
+            className={`inline-flex cursor-pointer select-none items-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-medium transition ${
+              checked
+                ? 'border-[#1F7AAE] bg-[#EAF3FA] text-[#14305A] shadow-sm'
+                : 'border-slate-200 bg-white text-slate-600 hover:border-[#1F7AAE]/50 hover:text-[#14305A]'
+            }`}
+          >
+            <input
+              type={multi ? 'checkbox' : 'radio'}
+              name={name}
+              value={opt}
+              checked={checked}
+              onChange={() => onChange(opt)}
+              className="h-4 w-4 cursor-pointer accent-[#14305A]"
+            />
+            {opt}
+          </label>
+        );
+      })}
     </div>
   );
 }
 
 function ReadinessItem({ item, value, onChange }) {
   return (
-    <div className="space-y-1.5">
-      <p className="text-xs font-semibold text-slate-700">{item.label}</p>
+    <div className="space-y-2.5 rounded-2xl border border-slate-100 bg-[#F8FBFE] p-4">
+      <p className="text-xs font-semibold leading-snug text-[#14305A]">{item.label}</p>
       <ChoiceGroup
         name={`doc-${item.key}`}
         options={STATUS_OPTIONS}
@@ -245,35 +266,35 @@ export default function ApplyNow({ onBackToHome, initialProgram = '' }) {
 
   if (submitted) {
     return (
-      <div className="min-h-screen bg-slate-50 py-16 sm:py-24 px-6 sm:px-10 flex items-center justify-center">
-        <div className="max-w-xl w-full bg-white rounded-3xl p-8 sm:p-12 shadow-xl border border-slate-100 text-center space-y-6">
-          <div className="w-16 h-16 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto shadow-inner">
-            <CheckCircle2 className="w-10 h-10 stroke-[2.2]" />
+      <div className="flex min-h-[70vh] items-center justify-center px-6 py-16 sm:py-24">
+        <div className="w-full max-w-xl space-y-6 rounded-3xl border border-white bg-white/95 p-8 text-center shadow-2xl sm:p-12">
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#EAF3FA] text-[#1F7AAE] shadow-inner">
+            <CheckCircle2 className="h-10 w-10 stroke-[2.2]" />
           </div>
 
           <div className="space-y-2">
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0F1E36]">
+            <h2 className="text-2xl font-extrabold text-[#14305A] sm:text-3xl">
               Enrollment Form Received!
             </h2>
-            <p className="text-sm text-slate-600 leading-relaxed">
-              Thank you, <strong className="text-[#0F1E36]">{submitted.fullName}</strong>. Your
+            <p className="text-sm leading-relaxed text-slate-600">
+              Thank you, <strong className="text-[#14305A]">{submitted.fullName}</strong>. Your
               enrollment form has been assigned to a Spearhead counsellor.
             </p>
           </div>
 
           {submitted.referenceNo && (
-            <div className="p-4 rounded-2xl bg-[#0F1E36] text-white">
-              <p className="text-[11px] font-bold tracking-wider text-[#D4A93C] uppercase">
+            <div className="rounded-2xl bg-gradient-to-br from-[#14305A] to-[#0B2A5C] p-5 text-white shadow-lg">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#FCC434]">
                 Your Reference Number
               </p>
-              <p className="text-xl font-mono font-bold mt-1">{submitted.referenceNo}</p>
-              <p className="text-[11px] text-slate-300 mt-1">Please keep this for your records.</p>
+              <p className="mt-1 font-mono text-xl font-bold">{submitted.referenceNo}</p>
+              <p className="mt-1 text-[11px] text-slate-300">Please keep this for your records.</p>
             </div>
           )}
 
-          <div className="p-4 rounded-2xl bg-blue-50/60 border border-blue-100 text-xs text-slate-600 text-left space-y-1.5">
-            <p className="font-bold text-[#0066FF] flex items-center gap-1.5">
-              <Sparkles className="w-4 h-4" /> Next Steps:
+          <div className="space-y-1.5 rounded-2xl border border-[#1F7AAE]/20 bg-[#EAF3FA]/60 p-4 text-left text-xs text-slate-600">
+            <p className="flex items-center gap-1.5 font-bold text-[#1F7AAE]">
+              <Sparkles className="h-4 w-4" /> Next Steps:
             </p>
             <p>
               • Our counsellor will contact you on <strong>{submitted.contact}</strong>.
@@ -283,16 +304,16 @@ export default function ApplyNow({ onBackToHome, initialProgram = '' }) {
             </p>
           </div>
 
-          <div className="pt-2 flex flex-col sm:flex-row gap-3 justify-center">
+          <div className="flex flex-col justify-center gap-3 pt-2 sm:flex-row">
             <button
               onClick={onBackToHome}
-              className="px-6 py-3 rounded-xl bg-[#0066FF] text-white font-bold text-sm shadow-md hover:bg-[#0052cc] transition cursor-pointer"
+              className="cursor-pointer rounded-xl bg-[#14305A] px-6 py-3 text-sm font-bold text-white shadow-md transition hover:bg-[#0c1f3d]"
             >
               Back to Homepage
             </button>
             <button
               onClick={resetForm}
-              className="px-6 py-3 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50 transition cursor-pointer"
+              className="cursor-pointer rounded-xl border border-slate-300 px-6 py-3 text-sm font-semibold text-[#14305A] transition hover:bg-white"
             >
               Submit Another Form
             </button>
@@ -303,50 +324,71 @@ export default function ApplyNow({ onBackToHome, initialProgram = '' }) {
   }
 
   return (
-    <div className="min-h-screen bg-white py-12 sm:py-16 lg:py-20">
-      <div className="max-w-3xl mx-auto px-6 sm:px-10">
+    <div className="min-h-screen py-10 sm:py-14 lg:py-16">
+      <div className="mx-auto max-w-4xl px-5 sm:px-8">
         <div className="mb-8">
           <button
             onClick={onBackToHome}
-            className="inline-flex items-center gap-2 text-sm font-semibold text-slate-500 hover:text-[#0066FF] transition cursor-pointer"
+            className="inline-flex cursor-pointer items-center gap-2 text-sm font-semibold text-[#14305A]/70 transition hover:text-[#1F7AAE]"
           >
-            <ArrowLeft className="w-4 h-4" />
+            <ArrowLeft className="h-4 w-4" />
             <span>Back to homepage</span>
           </button>
         </div>
 
-        <div className="text-center space-y-3 mb-10">
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-[#0F1E36] tracking-tight">
-            Join Thousands Of Happy Students!
+        <div className="mb-10 space-y-4 text-center">
+          <span className="inline-flex items-center gap-2 rounded-full border border-[#F5B73B]/40 bg-white/80 px-4 py-1.5 text-[11px] font-bold uppercase tracking-widest text-[#946500] shadow-sm">
+            <Sparkles className="h-3.5 w-3.5 text-[#F5B73B]" />
+            Official Enrollment Form
+          </span>
+          <h1 className="text-3xl font-extrabold tracking-tight text-[#14305A] sm:text-4xl md:text-5xl">
+            Join Thousands Of <span className="text-[#1F7AAE]">Happy Students!</span>
           </h1>
-          <p className="text-sm sm:text-base text-slate-500 font-medium">
+          <p className="text-sm font-medium text-[#5B6B82] sm:text-base">
             Fill up the form so that we can contact you as soon as possible!
           </p>
         </div>
 
         {errorMsg && (
-          <div className="mb-6 p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-sm flex items-center gap-2">
-            <AlertCircle className="w-5 h-5 shrink-0" />
+          <div className="mb-6 flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
+            <AlertCircle className="h-5 w-5 shrink-0" />
             <span>{errorMsg}</span>
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-8">
           {/* Form header */}
-          <div className="bg-[#0F1E36] rounded-2xl px-6 py-5 border-b-2 border-[#D4A93C] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-            <div>
-              <p className="text-[#D4A93C] text-xs font-bold tracking-widest uppercase">
-                Spearhead Consultants
-              </p>
-              <h2 className="text-white text-lg font-bold">Student Initial Enrollment Form</h2>
-              <p className="text-slate-300 text-xs">Turkey Education Consultancy | Student Registration</p>
+          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#14305A] via-[#0B2A5C] to-[#14305A] px-6 py-6 shadow-xl">
+            <div className="pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full bg-[#F5B73B]/15 blur-3xl" />
+            <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-center gap-4">
+                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white p-1.5 shadow-md">
+                  <img
+                    src="/spearhead-logo.png"
+                    alt="Spearhead Consultants"
+                    className="h-full w-full object-contain"
+                  />
+                </div>
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-widest text-[#FCC434]">
+                    Spearhead Consultants
+                  </p>
+                  <h2 className="text-lg font-bold text-white">Student Initial Enrollment Form</h2>
+                  <p className="text-xs text-slate-300">
+                    Turkey Education Consultancy | Student Registration
+                  </p>
+                </div>
+              </div>
+              <span className="inline-flex w-fit items-center rounded-full border border-[#F5B73B]/40 bg-[#F5B73B]/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#FCC434]">
+                Primary Destination: Turkey
+              </span>
             </div>
-            <p className="text-[#D4A93C] text-xs font-bold">PRIMARY DESTINATION: TURKEY</p>
+            <div className="relative mt-5 h-0.5 bg-gradient-to-r from-[#F5B73B] via-[#FCC434] to-transparent" />
           </div>
 
           {/* SECTION A */}
           <SectionCard title="Section A – Student Personal Information">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
               <TextField label="Student Full Name" required value={form.fullName} onChange={set('fullName')} />
               <TextField label="Father's Name" value={form.fatherName} onChange={set('fatherName')} />
               <TextField label="CNIC / B-Form Number" value={form.cnic} onChange={set('cnic')} />
@@ -401,7 +443,7 @@ export default function ApplyNow({ onBackToHome, initialProgram = '' }) {
 
           {/* SECTION B */}
           <SectionCard title="Section B – Educational Background">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
               <TextField
                 label="Last Completed Qualification"
                 value={form.lastQualification}
@@ -452,11 +494,11 @@ export default function ApplyNow({ onBackToHome, initialProgram = '' }) {
 
           {/* SECTION C */}
           <SectionCard title="Section C – Study Abroad Document Readiness">
-            <div className="space-y-6">
+            <div className="space-y-5">
               {DOC_ITEMS_LEFT.map((left, i) => {
                 const right = DOC_ITEMS_RIGHT[i];
                 return (
-                  <div key={left.key} className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-5">
+                  <div key={left.key} className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-5">
                     <ReadinessItem
                       item={left}
                       value={form.documentReadiness[left.key]}
@@ -471,7 +513,7 @@ export default function ApplyNow({ onBackToHome, initialProgram = '' }) {
                 );
               })}
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pt-2">
+              <div className="grid grid-cols-1 gap-5 pt-3 md:grid-cols-2">
                 <TextField
                   label="Passport Expiry Date (DD/MM/YYYY)"
                   value={form.passportExpiryDate}
@@ -491,7 +533,7 @@ export default function ApplyNow({ onBackToHome, initialProgram = '' }) {
 
           {/* SECTION D */}
           <SectionCard title="Section D – Student's Study Preferences">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
               <Field label="Preferred Intake">
                 <ChoiceGroup
                   name="preferredIntake"
@@ -533,22 +575,29 @@ export default function ApplyNow({ onBackToHome, initialProgram = '' }) {
 
           {/* DECLARATION */}
           <SectionCard title="Important Disclaimers & Declaration">
-            <div className="max-h-44 overflow-y-auto rounded-xl bg-slate-50 border border-slate-200 p-4 text-xs text-slate-600 leading-relaxed">
-              {DISCLAIMER_TEXT}
-            </div>
+            <ol className="space-y-3 rounded-2xl border border-slate-200 bg-[#F8FBFE] p-5">
+              {DISCLAIMER_POINTS.map((point, i) => (
+                <li key={i} className="flex items-start gap-3 text-xs leading-relaxed text-slate-600">
+                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#14305A] text-[10px] font-bold text-[#FCC434]">
+                    {i + 1}
+                  </span>
+                  <span>{point}</span>
+                </li>
+              ))}
+            </ol>
 
-            <label className="mt-5 flex items-start gap-3 text-sm text-slate-700 cursor-pointer">
+            <label className="mt-5 flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-[#F8FBFE] p-4 text-[#14305A]/85">
               <input
                 type="checkbox"
                 checked={form.declarationAccepted}
                 onChange={(e) => setField('declarationAccepted', e.target.checked)}
                 required
-                className="mt-1 w-4 h-4 accent-[#0F1E36] cursor-pointer"
+                className="mt-0.5 h-4 w-4 cursor-pointer accent-[#14305A]"
               />
-              <span className="italic text-xs leading-relaxed">{DECLARATION_TEXT}</span>
+              <span className="text-xs italic leading-relaxed">{DECLARATION_TEXT}</span>
             </label>
 
-            <div className="mt-5 grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2">
               <TextField
                 label="Type your full name as signature"
                 required
@@ -558,24 +607,33 @@ export default function ApplyNow({ onBackToHome, initialProgram = '' }) {
               />
             </div>
 
-            <p className="text-[11px] text-slate-500 mt-4">{FEE_NOTICE}</p>
+            <div className="mt-5 flex items-start gap-2.5 rounded-xl border-l-4 border-[#F5B73B] bg-[#FFF9E9] p-3.5 text-[11px] leading-relaxed text-[#5b4a1c]">
+              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#946500]" />
+              <span>{FEE_NOTICE}</span>
+            </div>
           </SectionCard>
 
-          <div className="pt-2">
+          <div className="flex flex-col items-center gap-3 pt-2">
             <button
               type="submit"
               disabled={loading}
-              className="px-8 py-3.5 bg-[#0066FF] hover:bg-[#0052cc] text-white font-bold text-sm uppercase tracking-wider rounded-lg shadow-md hover:shadow-lg transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+              className="group inline-flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-xl bg-gradient-to-r from-[#F5B73B] to-[#FCC434] px-10 py-4 text-sm font-extrabold uppercase tracking-wider text-[#14305A] shadow-lg shadow-[#F5B73B]/30 transition hover:-translate-y-0.5 hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0 sm:w-auto"
             >
               {loading ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <Loader2 className="h-4 w-4 animate-spin" />
                   <span>Submitting Form...</span>
                 </>
               ) : (
-                'SUBMIT ENROLLMENT FORM'
+                <>
+                  <span>Submit Enrollment Form</span>
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                </>
               )}
             </button>
+            <p className="text-center text-[11px] text-[#5B6B82]">
+              Your information is kept confidential and used only for your application.
+            </p>
           </div>
         </form>
       </div>
