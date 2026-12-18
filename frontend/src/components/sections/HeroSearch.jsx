@@ -1,150 +1,178 @@
-import React, { useState, useEffect } from 'react';
-import { Search, HelpCircle, ArrowRight, Sparkles } from 'lucide-react';
+// Exact file location: frontend/src/components/sections/HeroSearch.jsx
 
-export default function HeroSearch({
-  filters,
-  setFilters,
-  setCurrentView,
-  onOpenConsultation,
-}) {
-  // Local state initialized with current active filters
-  const [searchTerm, setSearchTerm] = useState(filters?.search || '');
-  const [selectedDegree, setSelectedDegree] = useState(filters?.degree || 'All');
+import React, { useEffect, useRef, useState } from 'react';
+import { ChevronDown, Globe, Search } from 'lucide-react';
 
-  // Keep local inputs synced if filters are reset elsewhere
+const HERO_IMAGE = '/images/turkey-hero.jpg';
+
+// Photo layer fades out at the bottom so the page backdrop shows through
+const FADE_MASK =
+  'linear-gradient(to bottom, #000 0%, #000 60%, rgba(0,0,0,0.6) 82%, transparent 100%)';
+
+const DEGREE_OPTIONS = [
+  { label: 'All Degrees', value: '' },
+  { label: "Bachelor's Degree", value: "Bachelor's" },
+  { label: "Master's Degree", value: "Master's" },
+  { label: 'PhD / Doctorate', value: 'PhD' },
+];
+
+function DegreeDropdown({ value, onChange }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+
+  const selected = DEGREE_OPTIONS.find((opt) => opt.value === value) || DEGREE_OPTIONS[0];
+
   useEffect(() => {
-    if (filters) {
-      setSearchTerm(filters.search || '');
-      setSelectedDegree(filters.degree || 'All');
-    }
-  }, [filters?.search, filters?.degree]);
+    const handleClickOutside = (e) => {
+      if (ref.current && !ref.current.contains(e.target)) setOpen(false);
+    };
+    const handleEscape = (e) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleEscape);
+    };
+  }, []);
 
-  const handleSearchSubmit = (e) => {
-    if (e) e.preventDefault();
+  return (
+    <div
+      ref={ref}
+      className={`relative w-full sm:w-52 sm:shrink-0 sm:border-r sm:border-slate-200 ${open ? 'z-30' : 'z-10'}`}
+    >
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        className="flex h-12 w-full items-center justify-between gap-2 rounded-lg px-4 text-left text-sm font-semibold text-[#0b1e34] outline-none transition-colors hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-[#fcc434]"
+      >
+        <span className="truncate">{selected.label}</span>
+        <ChevronDown
+          size={16}
+          className={`shrink-0 text-slate-500 transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
+        />
+      </button>
 
-    const cleanSearch = searchTerm.trim();
-    const cleanDegree = selectedDegree;
+      {open && (
+        <ul
+          role="listbox"
+          className="absolute bottom-full left-0 right-0 z-30 mb-2 overflow-hidden rounded-xl border border-slate-200 bg-white py-1.5 shadow-2xl"
+        >
+          {DEGREE_OPTIONS.map((opt) => {
+            const isActive = opt.value === value;
+            return (
+              <li key={opt.label} role="option" aria-selected={isActive}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onChange(opt.value);
+                    setOpen(false);
+                  }}
+                  className={`block w-full px-4 py-2.5 text-left text-sm transition-colors ${
+                    isActive
+                      ? 'bg-[#fcc434]/20 font-bold text-[#0b1e34]'
+                      : 'font-medium text-slate-700 hover:bg-slate-100'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+}
 
-    // 1. Update master filter state in App.jsx
-    if (setFilters) {
-      setFilters((prev) => ({
-        ...prev,
-        search: cleanSearch,
-        degree: cleanDegree,
-      }));
-    }
+export default function HeroSearch({ filters = {}, setFilters }) {
+  const [query, setQuery] = useState(filters.search || '');
+  const [degree, setDegree] = useState(filters.degree || '');
 
-    // 2. Smoothly scroll down to the Program Catalog section
-    setTimeout(() => {
-      const catalogEl = document.getElementById('programs-catalog');
-      if (catalogEl) {
-        catalogEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-    }, 50);
-  };
-
-  const handleKeyDown = (e) => {
-    if (e.key === 'Enter') {
-      handleSearchSubmit(e);
-    }
-  };
-
-  const handleCounselorClick = () => {
-    if (setCurrentView) {
-      setCurrentView('apply-now');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    } else if (onOpenConsultation) {
-      onOpenConsultation();
-    }
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    setFilters?.((prev) => ({
+      ...prev,
+      search: query.trim(),
+      degree,
+    }));
+    document
+      .getElementById('programs-catalog')
+      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   return (
-    <section className="relative bg-gradient-to-r from-[#0c1f3d] via-[#14305a] to-[#1170a8] text-white py-16 sm:py-24 px-4 sm:px-6 lg:px-8 overflow-hidden">
-      {/* Background Subtle Dot Grid */}
-      <div className="absolute inset-0 opacity-15 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:24px_24px] pointer-events-none" />
+    <section className="relative flex min-h-[85vh] flex-col sm:min-h-[88vh] lg:min-h-[90vh]">
+      {/* Background layer: photo and shade, masked to fade into the page backdrop */}
+      <div
+        className="absolute inset-0 overflow-hidden"
+        style={{ WebkitMaskImage: FADE_MASK, maskImage: FADE_MASK }}
+      >
+        <div
+          className="absolute inset-0 bg-cover bg-center"
+          style={{ backgroundImage: `url(${HERO_IMAGE})` }}
+        />
 
-      {/* Decorative Radial Glow */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[350px] bg-blue-400/10 rounded-full blur-3xl pointer-events-none" />
+        {/* Blue shade over the photo, strongest on the left behind the text */}
+        <div className="absolute inset-0 bg-gradient-to-r from-[#0a2456]/85 via-[#0f3272]/55 to-[#0f3272]/25" />
+        <div className="absolute inset-0 bg-[#0b2a5c]/25" />
+      </div>
 
-      <div className="max-w-4xl mx-auto text-center relative z-10">
-        
-        {/* Placement Tag Badge */}
-        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-[#f5b73b] text-xs font-bold uppercase tracking-wider mb-6 shadow-sm">
-          <Sparkles className="w-3.5 h-3.5 text-[#f5b73b]" />
-          <span>Official Turkish Universities Placement Hub</span>
-        </div>
-
-        {/* Headline */}
-        <h1 className="font-extrabold text-3xl sm:text-5xl lg:text-6xl tracking-tight leading-[1.15] mb-4">
-          Find Your Dream Program in{' '}
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-200 via-white to-blue-200">
-            Seconds
+      <div className="relative z-10 flex flex-1 flex-col px-6 pb-12 pt-28 sm:px-10 sm:pb-16 sm:pt-32 lg:px-[5%] lg:pt-36">
+        {/* Text block, centered */}
+        <div className="mx-auto flex w-full max-w-5xl flex-col items-center text-center">
+          <span className="inline-flex items-center gap-2.5 rounded-full border border-white/25 bg-[#0b1e34]/55 px-5 py-2.5 text-xs font-bold uppercase tracking-wide text-[#fcc434] shadow-lg backdrop-blur-sm sm:text-sm lg:text-base">
+            <Globe size={18} className="text-[#fcc434]" />
+            Official Turkish Universities Placement Hub
           </span>
-        </h1>
 
-        {/* Subhead */}
-        <p className="text-sm sm:text-base lg:text-lg text-[#c4d3e6] max-w-2xl mx-auto leading-relaxed mb-10 font-normal">
-          Discover hundreds of leading programs at top Turkish universities with our free & direct online application.
-        </p>
+          <h1 className="mt-7 text-5xl font-extrabold leading-[1.08] text-white drop-shadow-lg sm:text-6xl lg:text-8xl">
+            Find Your Dream Program
+            <span className="block text-[#fcc434]">in Seconds</span>
+          </h1>
 
-        {/* ────────────────── SEARCH INPUT CARD ────────────────── */}
-        <div className="bg-white/15 backdrop-blur-lg p-2.5 sm:p-3.5 rounded-3xl border border-white/20 shadow-2xl max-w-3xl mx-auto">
-          <form
-            onSubmit={handleSearchSubmit}
-            className="flex flex-col sm:flex-row gap-2.5 items-center"
-          >
-            {/* Degree Select */}
-            <div className="w-full sm:w-1/3">
-              <select
-                value={selectedDegree}
-                onChange={(e) => setSelectedDegree(e.target.value)}
-                className="w-full px-4 py-3.5 rounded-2xl bg-white text-[#14305a] text-sm font-bold focus:outline-none focus:ring-2 focus:ring-[#f5b73b] transition cursor-pointer shadow-xs"
-              >
-                <option value="All">All Degrees</option>
-                <option value="Bachelor's">Bachelor's Degree</option>
-                <option value="Master's">Master's Degree</option>
-                <option value="PhD">PhD / Doctorate</option>
-                <option value="Associate">Associate Degree</option>
-              </select>
-            </div>
+          <p className="mt-6 max-w-2xl text-base leading-relaxed text-white/90 drop-shadow sm:text-lg lg:text-xl">
+            Discover hundreds of leading programs at top Turkish universities with
+            our free &amp; direct online application.
+          </p>
+        </div>
 
-            {/* Keyword Input */}
-            <div className="relative w-full sm:flex-1">
-              <input
-                type="text"
-                placeholder="What do you want to study? (e.g. Computer Engineering, Medicine...)"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                onKeyDown={handleKeyDown}
-                className="w-full px-4 py-3.5 rounded-2xl bg-white text-[#14305a] placeholder-slate-400 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#f5b73b] transition shadow-xs"
-              />
-            </div>
-
-            {/* Search Button */}
-            <button
-              type="submit"
-              className="w-full sm:w-auto px-7 py-3.5 rounded-2xl font-bold text-sm bg-[#f5b73b] hover:bg-[#e4a428] text-[#14305a] shadow-lg transition-all flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer active:scale-95"
+        {/* Search bar, inset from both sides, at the bottom */}
+        <div className="mt-auto pt-12 sm:mx-6 lg:mx-[6%]">
+          <div className="rounded-2xl bg-white/20 p-1.5 shadow-2xl backdrop-blur-md">
+            <form
+              onSubmit={handleSubmit}
+              className="flex flex-col gap-2 rounded-xl bg-white p-2 shadow-lg sm:flex-row sm:items-center sm:gap-0 sm:p-1.5"
             >
-              <Search className="w-4 h-4 stroke-[2.5]" />
-              <span>Search</span>
-            </button>
-          </form>
-        </div>
+              <DegreeDropdown value={degree} onChange={setDegree} />
 
-        {/* Guidance Counselor Link */}
-        <div className="mt-5 flex items-center justify-center gap-2 text-xs sm:text-sm text-[#c4d3e6]">
-          <HelpCircle className="w-4 h-4 text-[#f5b73b] shrink-0" />
-          <span>Need guidance?</span>
-          <button
-            type="button"
-            onClick={handleCounselorClick}
-            className="text-white font-bold hover:underline hover:text-[#f5b73b] transition flex items-center gap-1 cursor-pointer"
-          >
-            <span>Talk to an authorized counselor</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </button>
-        </div>
+              <div className="relative flex-1">
+                <Search
+                  size={18}
+                  className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+                />
+                <input
+                  type="text"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="What do you want to study? (e.g. Computer Science)"
+                  className="h-12 w-full bg-transparent pl-12 pr-4 text-base text-[#0b1e34] placeholder:text-slate-400 outline-none"
+                />
+              </div>
 
+              <button
+                type="submit"
+                className="flex h-12 shrink-0 items-center justify-center gap-2 rounded-lg bg-[#fcc434] px-8 text-base font-bold text-[#0b1e34] shadow-md transition-colors hover:bg-[#f5b400]"
+              >
+                <Search size={18} />
+                Search
+              </button>
+            </form>
+          </div>
+        </div>
       </div>
     </section>
   );
