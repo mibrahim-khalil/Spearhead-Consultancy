@@ -6,14 +6,35 @@ import {
   SlidersHorizontal,
   X,
   AlertCircle,
-  Search,
-  Sparkles
 } from 'lucide-react';
-import { normalizeDegree } from '../../utils/degreeNormalizer';
+import { normalizeDegree, matchesDegreeAlias } from '../../utils/degreeNormalizer';
+import { getProgramFeeUSD } from '../../utils/currency';
 import ProgramCard from '../../components/catalog/ProgramCard';
 import CatalogFilterBar from '../../components/catalog/CatalogFilterBar';
 
 export { normalizeDegree };
+
+/**
+ * Keyword search. Each word must match the program name, university,
+ * or discipline, OR be a degree abbreviation (BS, MS, PhD, MBA...).
+ */
+const matchesSearch = (prog, uni, query) => {
+  const haystack = [prog.name, prog.title, uni?.name, prog.discipline]
+    .filter(Boolean)
+    .join(' ')
+    .toLowerCase();
+  const words = haystack.split(/[^a-z0-9]+/).filter(Boolean);
+  const degreeValue = prog.degree || prog.degreeLevel;
+
+  return query
+    .split(/\s+/)
+    .map((token) => ({ token, cleaned: token.replace(/[^a-z0-9]/g, '') }))
+    .filter((t) => t.cleaned)
+    .every(({ token, cleaned }) => {
+      const textMatch = cleaned.length < 3 ? words.includes(cleaned) : haystack.includes(token);
+      return textMatch || matchesDegreeAlias(degreeValue, token);
+    });
+};
 
 export default function ProgramCatalog({
   filters = {},
@@ -27,6 +48,7 @@ export default function ProgramCatalog({
   const [loading, setLoading] = useState(true);
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
   const [limitWarning, setLimitWarning] = useState(false);
+  const [currency, setCurrency] = useState('USD');
 
   useEffect(() => {
     let isMounted = true;
@@ -60,10 +82,7 @@ export default function ProgramCatalog({
               currency: 'USD',
               durationYears: 4,
               language: 'English',
-              universityId: {
-                name: 'Bahçeşehir University (BAU)',
-                city: 'Istanbul',
-              },
+              universityId: { name: 'Bahçeşehir University (BAU)', city: 'Istanbul' },
               intakes: [{ name: 'Fall 2025' }],
             },
             {
@@ -75,10 +94,7 @@ export default function ProgramCatalog({
               currency: 'USD',
               durationYears: 6,
               language: 'English',
-              universityId: {
-                name: 'Istanbul Medipol University',
-                city: 'Istanbul',
-              },
+              universityId: { name: 'Istanbul Medipol University', city: 'Istanbul' },
               intakes: [{ name: 'Fall 2025' }],
             },
             {
@@ -90,10 +106,7 @@ export default function ProgramCatalog({
               currency: 'USD',
               durationYears: 2,
               language: 'English',
-              universityId: {
-                name: 'Istanbul Bilgi University',
-                city: 'Istanbul',
-              },
+              universityId: { name: 'Istanbul Bilgi University', city: 'Istanbul' },
               intakes: [{ name: 'Fall 2025' }],
             },
             {
@@ -105,10 +118,7 @@ export default function ProgramCatalog({
               currency: 'USD',
               durationYears: 2,
               language: 'English',
-              universityId: {
-                name: 'Sabancı University',
-                city: 'Istanbul',
-              },
+              universityId: { name: 'Sabancı University', city: 'Istanbul' },
               intakes: [{ name: 'Fall 2025' }],
             },
             {
@@ -120,10 +130,7 @@ export default function ProgramCatalog({
               currency: 'USD',
               durationYears: 4,
               language: 'English',
-              universityId: {
-                name: 'İstinye University',
-                city: 'Istanbul',
-              },
+              universityId: { name: 'İstinye University', city: 'Istanbul' },
               intakes: [{ name: 'Fall 2025' }],
             },
             {
@@ -135,10 +142,7 @@ export default function ProgramCatalog({
               currency: 'USD',
               durationYears: 5,
               language: 'English',
-              universityId: {
-                name: 'Altınbaş University',
-                city: 'Istanbul',
-              },
+              universityId: { name: 'Altınbaş University', city: 'Istanbul' },
               intakes: [{ name: 'Fall 2025' }],
             },
           ]);
@@ -213,18 +217,7 @@ export default function ProgramCatalog({
         if (!prog) return false;
         const uni = prog.universityId || prog.university;
 
-        if (searchFilter) {
-          const progName = (prog.name || prog.title || '').toLowerCase();
-          const uniName = (uni?.name || '').toLowerCase();
-          const disc = (prog.discipline || '').toLowerCase();
-          if (
-            !progName.includes(searchFilter) &&
-            !uniName.includes(searchFilter) &&
-            !disc.includes(searchFilter)
-          ) {
-            return false;
-          }
-        }
+        if (searchFilter && !matchesSearch(prog, uni, searchFilter)) return false;
 
         if (degreeFilter !== 'All') {
           const progNorm = normalizeDegree(prog.degree || prog.degreeLevel);
@@ -250,15 +243,15 @@ export default function ProgramCatalog({
         }
 
         if (maxTuitionFilter > 0) {
-          const fee = Number(prog.tuitionFee || prog.tuitionFeeUSD || 0);
-          if (fee > 0 && fee > maxTuitionFilter) return false;
+          const feeUSD = getProgramFeeUSD(prog);
+          if (feeUSD > 0 && feeUSD > maxTuitionFilter) return false;
         }
 
         return true;
       })
       .sort((a, b) => {
-        const feeA = Number(a.tuitionFee || a.tuitionFeeUSD || 0);
-        const feeB = Number(b.tuitionFee || b.tuitionFeeUSD || 0);
+        const feeA = getProgramFeeUSD(a);
+        const feeB = getProgramFeeUSD(b);
         const durA = Number(a.durationYears || 4);
         const durB = Number(b.durationYears || 4);
 
@@ -267,58 +260,71 @@ export default function ProgramCatalog({
         if (sortBy === 'duration-asc') return durA - durB;
         return 0;
       });
-  }, [safePrograms, searchFilter, degreeFilter, disciplineFilter, cityFilter, languageFilter, maxTuitionFilter, sortBy]);
+  }, [
+    safePrograms,
+    searchFilter,
+    degreeFilter,
+    disciplineFilter,
+    cityFilter,
+    languageFilter,
+    maxTuitionFilter,
+    sortBy,
+  ]);
 
   return (
-    <section id="programs-catalog" className="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto relative">
-      {/* Shortlist Limit Toast */}
+    <section id="programs-catalog" className="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+      {/* Shortlist limit toast */}
       {!isStaff && limitWarning && (
-        <div className="fixed bottom-6 right-6 z-50 bg-[#0F1E36] text-white p-4 rounded-2xl shadow-2xl border border-blue-400 flex items-center gap-3 animate-bounce">
-          <AlertCircle className="w-5 h-5 text-amber-400 shrink-0" />
+        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-3 rounded-2xl border border-[#fcc434]/40 bg-[#0b2a5c] p-4 text-white shadow-2xl animate-bounce">
+          <AlertCircle className="h-5 w-5 shrink-0 text-[#fcc434]" />
           <div className="text-xs">
-            <span className="font-bold block">Shortlist Limit Reached (3/3)</span>
+            <span className="block font-bold">Shortlist Limit Reached (3/3)</span>
             <span>Remove one program to add another choice.</span>
           </div>
           <button
+            type="button"
             onClick={() => setLimitWarning(false)}
-            className="text-slate-300 hover:text-white p-1 cursor-pointer"
+            className="cursor-pointer p-1 text-slate-300 hover:text-white"
           >
-            <X className="w-4 h-4" />
+            <X className="h-4 w-4" />
           </button>
         </div>
       )}
 
-      {/* Section Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
+      {/* Section header */}
+      <div className="mb-8 flex flex-col justify-between gap-4 md:flex-row md:items-end">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 text-[#0066FF] text-xs font-bold mb-2.5">
-            <BookOpen className="w-3.5 h-3.5" />
-            <span>Direct Admissions Catalog (2025 / 2026)</span>
-          </div>
-          <h2 className="text-3xl font-extrabold text-[#0F1E36] tracking-tight">
+          <span className="mb-2.5 inline-block rounded-full border border-[#fcc434]/50 bg-[#fcc434]/10 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-[#b8860b]">
+            <span className="flex items-center gap-2">
+              <BookOpen className="h-3.5 w-3.5" />
+              Direct Admissions Catalog (2025 / 2026)
+            </span>
+          </span>
+          <h2 className="text-3xl font-extrabold tracking-tight text-[#0b2a5c] sm:text-4xl">
             Explore Universities & Degree Programs
           </h2>
-          <p className="text-sm text-slate-500 mt-1.5 max-w-2xl font-normal">
+          <p className="mt-1.5 max-w-2xl text-sm font-normal text-[#5b6b82]">
             Compare 100% English-taught and bilingual accredited degree programs with direct scholarship placement in Turkey.
           </p>
         </div>
 
         <div className="flex items-center gap-3">
-          <div className="text-xs font-bold text-slate-600 bg-white px-3.5 py-2.5 rounded-xl border border-slate-200 shadow-2xs">
-            Showing <span className="text-[#0066FF] font-black">{filteredPrograms.length}</span> programs
+          <div className="rounded-xl border border-[#dde7f2] bg-white px-3.5 py-2.5 text-xs font-bold text-slate-600 shadow-sm">
+            Showing <span className="font-black text-[#1170a8]">{filteredPrograms.length}</span> programs
           </div>
           <button
+            type="button"
             onClick={() => setShowAdvancedFilters(!showAdvancedFilters)}
-            className={`px-4 py-2.5 rounded-xl border text-xs font-bold flex items-center gap-1.5 transition cursor-pointer ${
+            className={`flex cursor-pointer items-center gap-1.5 rounded-xl border px-4 py-2.5 text-xs font-bold transition ${
               showAdvancedFilters || activeFiltersCount > 0
-                ? 'bg-[#0F1E36] text-white border-[#0F1E36]'
-                : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                ? 'border-[#0b2a5c] bg-[#0b2a5c] text-white'
+                : 'border-[#dde7f2] bg-white text-slate-700 hover:bg-slate-50'
             }`}
           >
-            <SlidersHorizontal className="w-3.5 h-3.5" />
+            <SlidersHorizontal className="h-3.5 w-3.5" />
             <span>{showAdvancedFilters ? 'Hide Filters' : 'More Filters'}</span>
             {activeFiltersCount > 0 && (
-              <span className="w-4 h-4 rounded-full bg-[#FF6600] text-white text-[10px] font-black flex items-center justify-center">
+              <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[#fcc434] text-[10px] font-black text-[#0b1e34]">
                 {activeFiltersCount}
               </span>
             )}
@@ -326,39 +332,42 @@ export default function ProgramCatalog({
         </div>
       </div>
 
-      {/* Filter Bar Component */}
+      {/* Filter bar */}
       <CatalogFilterBar
         filters={filters}
         updateFilter={updateFilter}
         resetAllFilters={resetAllFilters}
         showAdvancedFilters={showAdvancedFilters}
         activeFiltersCount={activeFiltersCount}
+        currency={currency}
+        onCurrencyChange={setCurrency}
       />
 
-      {/* Results Grid */}
+      {/* Results */}
       {loading ? (
         <div className="py-24 text-center">
-          <div className="w-10 h-10 border-4 border-[#0066FF] border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-          <p className="text-sm font-bold text-[#0F1E36]">Fetching accredited degree programs...</p>
+          <div className="mx-auto mb-4 h-10 w-10 animate-spin rounded-full border-4 border-[#1170a8] border-t-transparent" />
+          <p className="text-sm font-bold text-[#0b2a5c]">Fetching accredited degree programs...</p>
         </div>
       ) : filteredPrograms.length === 0 ? (
-        <div className="bg-white rounded-3xl p-12 text-center border border-slate-200 shadow-xs max-w-xl mx-auto">
-          <div className="w-16 h-16 rounded-2xl bg-blue-50 text-[#0066FF] flex items-center justify-center mx-auto mb-4">
-            <GraduationCap className="w-8 h-8" />
+        <div className="mx-auto max-w-xl rounded-3xl border border-[#dde7f2] bg-white p-12 text-center shadow-sm">
+          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-[#e8f1fa] text-[#0b2a5c]">
+            <GraduationCap className="h-8 w-8" />
           </div>
-          <h3 className="text-lg font-bold text-[#0F1E36]">No programs match your filters</h3>
-          <p className="text-xs text-slate-500 mt-1.5 leading-relaxed">
-            We couldn't find programs matching your exact criteria. Try resetting filters or searching with broader keywords.
+          <h3 className="text-lg font-bold text-[#0b2a5c]">No programs match your filters</h3>
+          <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
+            Try resetting filters, or search with a broader keyword such as a discipline, a university, or BS, MS, PhD.
           </p>
           <button
+            type="button"
             onClick={resetAllFilters}
-            className="mt-5 px-5 py-2.5 bg-[#0066FF] hover:bg-[#0052cc] text-white font-bold text-xs rounded-xl transition shadow-xs cursor-pointer"
+            className="mt-5 cursor-pointer rounded-xl bg-[#fcc434] px-5 py-2.5 text-xs font-bold text-[#0b1e34] shadow-sm transition hover:bg-[#f5b400]"
           >
             Reset All Filters
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
           {filteredPrograms.map((prog) => {
             const isWishlisted = !isStaff && wishlist.some((item) => item._id === prog._id);
 
@@ -370,6 +379,7 @@ export default function ProgramCatalog({
                 isWishlisted={isWishlisted}
                 onToggleWishlist={handleWishlistClick}
                 isStaff={isStaff}
+                currency={currency}
               />
             );
           })}
