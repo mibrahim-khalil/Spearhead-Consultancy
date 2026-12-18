@@ -5,10 +5,12 @@ import {
   ArrowRight,
   Globe,
   Clock,
-  CheckCircle2,
+  CalendarDays,
   Heart,
-  Award
+  GraduationCap,
 } from 'lucide-react';
+import { formatMoney, getProgramFeeUSD } from '../../utils/currency';
+import { degreeLabel } from '../../utils/degreeNormalizer';
 
 export default function ProgramCard({
   program,
@@ -16,123 +18,158 @@ export default function ProgramCard({
   isWishlisted = false,
   onToggleWishlist,
   isStaff = false,
+  currency = 'USD',
 }) {
   const uni = program.universityId || program.university;
-  const fee = Number(program.tuitionFee || program.tuitionFeeUSD || 0);
-  const tuitionText = fee > 0 ? `$${fee.toLocaleString()}/yr` : 'Scholarship Eligible';
+  const feeUSD = getProgramFeeUSD(program);
+
+  const tuitionText =
+    feeUSD > 0 ? `${formatMoney(feeUSD, currency)}/yr` : 'Tuition on request';
 
   const getIntakeText = (intake) => {
-    if (!intake) return 'Fall 2025';
+    if (!intake) return 'To be confirmed';
     if (typeof intake === 'string') return intake;
-    return intake.name || intake.term || 'Fall 2025';
+    return intake.name || intake.term || 'To be confirmed';
   };
 
   const firstIntake =
     program.intakes && program.intakes.length > 0
       ? getIntakeText(program.intakes[0])
-      : 'Fall 2025';
+      : 'To be confirmed';
+
+  const duration = program.durationYears
+    ? `${program.durationYears} ${
+        Number(program.durationYears) === 1 ? 'Year' : 'Years'
+      }`
+    : 'Duration on request';
 
   return (
-    <div className="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-xs hover:shadow-xl hover:border-blue-300 transition-all duration-300 flex flex-col justify-between group hover:-translate-y-1 relative">
-      <div>
-        {/* Top Header: University Badge, Degree Tag & Wishlist Heart */}
-        <div className="flex items-start justify-between gap-3 mb-4">
-          <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-2xl bg-blue-50 text-[#0066FF] flex items-center justify-center font-bold text-sm shrink-0 group-hover:bg-[#0066FF] group-hover:text-white transition duration-300">
-              <Building2 className="w-5 h-5" />
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-[24px] border border-[#dce8f2] bg-white shadow-[0_8px_30px_rgba(20,48,90,0.05)] transition-all duration-300 hover:-translate-y-1.5 hover:border-[#a9cbdc] hover:shadow-[0_18px_45px_rgba(20,48,90,0.13)]">
+      {/* Gold accent */}
+      <div className="h-1 w-full bg-gradient-to-r from-[#f5b73b] via-[#ffd778] to-[#f5b73b]" />
+
+      <div className="flex flex-1 flex-col p-5 sm:p-6">
+        {/* University and shortlist */}
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex min-w-0 items-start gap-3">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#eaf4f8] text-[#1f7aae] transition-colors duration-300 group-hover:bg-[#14305a] group-hover:text-[#f5b73b]">
+              <Building2 className="h-5 w-5" strokeWidth={1.8} />
             </div>
-            <div>
-              <h4 className="text-xs font-bold text-slate-800 leading-tight">
+
+            <div className="min-w-0 pt-0.5">
+              <p className="text-sm font-bold leading-snug text-[#14305a]">
                 {uni?.name || 'Turkish Partner University'}
-              </h4>
-              <div className="flex items-center gap-1 text-[11px] text-slate-400 mt-0.5 font-medium">
-                <MapPin className="w-3 h-3 text-[#0066FF]" />
+              </p>
+
+              <div className="mt-1 flex items-center gap-1 text-xs font-medium text-[#7d90a8]">
+                <MapPin className="h-3.5 w-3.5 shrink-0 text-[#1f7aae]" />
                 <span>{uni?.city || 'Turkey'}</span>
               </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
-            <span className="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-blue-50 text-[#0066FF] border border-blue-100">
-              {program.degree || program.degreeLevel || "Bachelor's"}
-            </span>
-
-            {/* Wishlist Heart Toggle (Students & Prospects Only) */}
-            {!isStaff && (
-              <button
-                type="button"
-                onClick={() => onToggleWishlist && onToggleWishlist(program)}
-                className={`p-2 rounded-xl border transition-all cursor-pointer ${
-                  isWishlisted
-                    ? 'bg-rose-50 border-rose-200 text-rose-500 shadow-xs'
-                    : 'bg-white border-slate-200 text-slate-400 hover:text-rose-500 hover:bg-rose-50/50'
+          {!isStaff && (
+            <button
+              type="button"
+              onClick={() => onToggleWishlist && onToggleWishlist(program)}
+              aria-label={
+                isWishlisted
+                  ? 'Remove from shortlist'
+                  : 'Add to shortlist'
+              }
+              aria-pressed={isWishlisted}
+              title={
+                isWishlisted
+                  ? 'Remove from shortlist'
+                  : 'Add to shortlist (Max 3)'
+              }
+              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f5b73b] ${
+                isWishlisted
+                  ? 'border-rose-200 bg-rose-50 text-rose-500'
+                  : 'border-[#e2eaf2] bg-white text-[#9badbf] hover:border-rose-200 hover:bg-rose-50 hover:text-rose-500'
+              }`}
+            >
+              <Heart
+                className={`h-[18px] w-[18px] ${
+                  isWishlisted ? 'fill-rose-500 text-rose-500' : ''
                 }`}
-                title={isWishlisted ? 'Remove from shortlist' : 'Add to shortlist (Max 3)'}
-              >
-                <Heart
-                  className={`w-4 h-4 transition-transform active:scale-125 ${
-                    isWishlisted ? 'fill-rose-500 text-rose-500' : ''
-                  }`}
-                />
-              </button>
-            )}
-          </div>
+              />
+            </button>
+          )}
         </div>
 
-        {/* Program Title */}
-        <h3 className="text-base font-bold text-[#0F1E36] group-hover:text-[#0066FF] transition mb-3 leading-snug">
-          {program.name || program.title}
-        </h3>
+        {/* Degree badge */}
+        <div className="mt-5">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#f5b73b]/30 bg-[#fff9e9] px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.08em] text-[#946500]">
+            <GraduationCap className="h-3.5 w-3.5" />
+            {degreeLabel(program.degree || program.degreeLevel)}
+          </span>
+        </div>
 
-        {/* Discipline Badge */}
-        <div className="mb-4">
-          <span className="inline-block px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-700">
+        {/* Program title and discipline */}
+        <div className="mt-3">
+          <h3 className="text-lg font-extrabold leading-snug text-[#14305a] transition-colors duration-300 group-hover:text-[#1f7aae]">
+            {program.name || program.title}
+          </h3>
+
+          <span className="mt-3 inline-block rounded-lg bg-[#eef5fa] px-2.5 py-1 text-xs font-semibold text-[#466b87]">
             {program.discipline || 'General Discipline'}
           </span>
         </div>
 
-        {/* Metadata Chips */}
-        <div className="grid grid-cols-2 gap-2 mb-4 text-[11px]">
-          <div className="flex items-center gap-1.5 text-slate-600 bg-slate-50 p-2 rounded-xl border border-slate-100">
-            <Globe className="w-3.5 h-3.5 text-[#0066FF] shrink-0" />
-            <span className="truncate">{program.language || 'English'}</span>
+        {/* Details */}
+        <div className="mt-5 grid grid-cols-2 gap-2">
+          <div className="flex min-w-0 items-center gap-2 rounded-xl border border-[#e8eff5] bg-[#f7fafc] px-3 py-2.5">
+            <Globe className="h-4 w-4 shrink-0 text-[#1f7aae]" />
+            <span className="truncate text-xs font-medium text-[#536b82]">
+              {program.language || 'English'}
+            </span>
           </div>
 
-          <div className="flex items-center gap-1.5 text-slate-600 bg-slate-50 p-2 rounded-xl border border-slate-100">
-            <Clock className="w-3.5 h-3.5 text-[#0066FF] shrink-0" />
-            <span>{program.durationYears || 4} Years</span>
+          <div className="flex min-w-0 items-center gap-2 rounded-xl border border-[#e8eff5] bg-[#f7fafc] px-3 py-2.5">
+            <Clock className="h-4 w-4 shrink-0 text-[#1f7aae]" />
+            <span className="text-xs font-medium text-[#536b82]">
+              {duration}
+            </span>
           </div>
         </div>
 
-        {/* Next Intake Banner */}
-        <div className="flex items-center justify-between text-xs px-3 py-2 rounded-xl bg-orange-50/70 border border-orange-100 text-[#FF6600] mb-4">
-          <div className="flex items-center gap-1.5 font-bold">
-            <CheckCircle2 className="w-3.5 h-3.5" />
-            <span>Next Intake:</span>
+        {/* Intake */}
+        <div className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-[#f5b73b]/25 bg-[#fffbf1] px-3 py-2.5">
+          <div className="flex items-center gap-2 text-xs font-semibold text-[#8c6a22]">
+            <CalendarDays className="h-4 w-4 shrink-0" />
+            <span>Next intake</span>
           </div>
-          <span className="font-extrabold">{firstIntake}</span>
-        </div>
-      </div>
 
-      {/* Card Footer: Tuition & Apply CTA */}
-      <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
-        <div>
-          <span className="block text-[10px] uppercase font-bold text-slate-400">
-            Official Tuition
-          </span>
-          <span className="text-base font-black text-[#0F1E36]">
-            {tuitionText}
+          <span className="text-right text-xs font-extrabold text-[#8c6a22]">
+            {firstIntake}
           </span>
         </div>
 
-        <button
-          onClick={() => onApply && onApply(program)}
-          className="px-4 py-2.5 bg-[#FF6600] hover:bg-[#e65c00] text-white font-bold text-xs rounded-xl shadow-xs hover:shadow-md transition-all flex items-center gap-1.5 cursor-pointer"
-        >
-          <span>Apply Now</span>
-          <ArrowRight className="w-3.5 h-3.5" />
-        </button>
+        {/* Footer */}
+        <div className="mt-auto pt-5">
+          <div className="flex flex-wrap items-end justify-between gap-3 border-t border-[#eaf0f5] pt-4">
+            <div className="min-w-0">
+              <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-[#91a2b6]">
+                {currency === 'USD' ? 'Annual Tuition' : 'Estimated Annual Tuition'}
+              </p>
+
+              <p className="mt-1 break-words text-base font-extrabold leading-tight text-[#14305a]">
+                {tuitionText}
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => onApply && onApply(program)}
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#f5b73b] px-4 py-3 text-xs font-extrabold text-[#14305a] shadow-[0_4px_12px_rgba(245,183,59,0.25)] transition-all duration-200 hover:bg-[#eaaa25] hover:shadow-[0_6px_16px_rgba(245,183,59,0.35)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#14305a] focus-visible:ring-offset-2"
+            >
+              <span>Apply Now</span>
+              <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+            </button>
+          </div>
+        </div>
       </div>
-    </div>
+    </article>
   );
 }
