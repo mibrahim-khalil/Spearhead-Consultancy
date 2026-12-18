@@ -6,7 +6,7 @@ import {
   Briefcase,
   Scale,
   MessageSquare,
-  FlaskConical
+  FlaskConical,
 } from 'lucide-react';
 
 const disciplines = [
@@ -16,45 +16,67 @@ const disciplines = [
   { id: 'Business & Management', label: 'Business & Management', icon: Briefcase },
   { id: 'Law', label: 'Law & International Relations', icon: Scale },
   { id: 'Social Sciences', label: 'Social Sciences & Humanities', icon: MessageSquare },
-  { id: 'Natural Sciences', label: 'Natural Sciences & Math', icon: FlaskConical }
+  { id: 'Natural Sciences', label: 'Natural Sciences & Math', icon: FlaskConical },
 ];
 
 export default function DisciplineGrid({ onSelectDiscipline, selectedDiscipline }) {
   return (
-    <section id="disciplines" className="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-      <div className="text-center max-w-2xl mx-auto mb-10">
-        <h2 className="font-heading font-extrabold text-2xl sm:text-3xl text-[#14305a] tracking-tight">
+    <section id="disciplines" className="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+      {/* Heading block */}
+      <div className="mx-auto mb-12 max-w-2xl text-center">
+        <span className="inline-block rounded-full border border-[#fcc434]/50 bg-[#fcc434]/10 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-[#b8860b]">
+          Explore Disciplines
+        </span>
+
+        <h2 className="font-heading mt-4 text-3xl font-extrabold tracking-tight text-[#0b2a5c] sm:text-4xl lg:text-5xl">
           What would you like to study?
         </h2>
-        <p className="text-xs sm:text-sm text-[#6b7d96] mt-2">
+
+        <div className="mx-auto mt-4 h-1 w-16 rounded-full bg-[#fcc434]" />
+
+        <p className="mt-5 text-sm leading-relaxed text-[#5b6b82] sm:text-base">
           Choose a discipline to explore accredited bachelor's, master's, and doctorate degrees across Turkey.
         </p>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-3 sm:gap-4">
+      {/* Discipline cards */}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-7">
         {disciplines.map((item) => {
           const IconComponent = item.icon;
           const isSelected = selectedDiscipline === item.id;
+
           return (
             <button
               key={item.id}
+              type="button"
               onClick={() => onSelectDiscipline(item.id)}
-              className={`p-4 rounded-2xl border text-center flex flex-col items-center justify-center gap-3 transition-all ${
+              aria-pressed={isSelected}
+              className={`group relative flex h-full flex-col items-center justify-center gap-4 overflow-hidden rounded-2xl border p-5 text-center transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#fcc434] ${
                 isSelected
-                  ? 'bg-[#1170a8] text-white border-[#1170a8] shadow-md scale-102'
-                  : 'bg-white text-[#14305a] border-[#e1ebf5] hover:border-[#1170a8] hover:shadow-sm'
+                  ? 'border-[#0b2a5c] bg-[#0b2a5c] text-white shadow-xl -translate-y-1'
+                  : 'border-[#dde7f2] bg-white text-[#14305a] shadow-sm hover:-translate-y-1 hover:border-[#1170a8]/50 hover:shadow-lg'
               }`}
             >
+              {/* Gold top accent: always on when selected, on hover otherwise */}
+              <span
+                className={`absolute inset-x-0 top-0 h-1 bg-[#fcc434] transition-opacity duration-300 ${
+                  isSelected ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
+                }`}
+              />
+
+              {/* Icon tile */}
               <div
-                className={`w-12 h-12 rounded-xl flex items-center justify-center transition-colors ${
+                className={`flex h-14 w-14 items-center justify-center rounded-xl transition-colors duration-300 ${
                   isSelected
-                    ? 'bg-white/20 text-white'
-                    : 'bg-[#1170a8]/10 text-[#1170a8]'
+                    ? 'bg-[#fcc434] text-[#0b2a5c]'
+                    : 'bg-[#1170a8]/10 text-[#1170a8] group-hover:bg-[#1170a8] group-hover:text-white'
                 }`}
               >
-                <IconComponent className="w-6 h-6" />
+                <IconComponent className="h-6 w-6" strokeWidth={2.2} />
               </div>
-              <span className="font-heading font-bold text-xs leading-snug">
+
+              {/* Label */}
+              <span className="font-heading text-xs font-bold leading-snug sm:text-sm">
                 {item.label}
               </span>
             </button>
